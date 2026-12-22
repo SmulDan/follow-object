@@ -262,6 +262,13 @@
         .status { text-align: center; margin: 10px 0; font-weight: bold; color: var(--status-color); min-height: 24px; }
         .result-text { text-align: center; font-size: 13px; color: var(--text-main); opacity: 0.8; margin-top: 5px; min-height: 20px; }
 
+        /* Скрываем пустые блоки статуса и результата */
+        .status:empty, .result-text:empty {
+            display: none;
+            margin: 0;
+            min-height: 0;
+        }
+
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -506,7 +513,7 @@
             <button id="helpToggleBtn" class="ghost-btn">? Помощь</button>
             <button id="resultsToggleBtn" class="ghost-btn">📊 Результаты</button>
         </div>
-        <div id="status" class="status">Нажмите кнопку, чтобы начать</div>
+        <div id="status" class="status"></div>
         <div id="resultText" class="result-text"></div>
     </div>
 </div>
@@ -847,7 +854,7 @@
         density = 70;
         resetPreview();
         saveSettings();
-        statusDiv.textContent = 'Настройки сброшены.';
+        statusDiv.textContent = '';
     }
 
     function generateMask(size, shapeType) {
@@ -1101,7 +1108,7 @@
         if (aborted) {
             if (shapeSelect.value === 'generated') showPlaceholder();
             else createGrid(parseInt(sizeSelect.value), shapeSelect.value);
-            statusDiv.textContent = 'Игра остановлена. Нажмите «Начать упражнение», чтобы попробовать снова.';
+            statusDiv.textContent = '';
             resultText.textContent = '';
             return;
         }
@@ -1384,7 +1391,7 @@
         resetPreview();
         saveSettings();
         closeSettings();
-        statusDiv.textContent = 'Настройки сохранены.';
+        statusDiv.textContent = '';
     });
 
     sizeSelect.addEventListener('change', () => { resetPreview(); saveSettings(); });
