@@ -262,7 +262,6 @@
         .status { text-align: center; margin: 10px 0; font-weight: bold; color: var(--status-color); min-height: 24px; }
         .result-text { text-align: center; font-size: 13px; color: var(--text-main); opacity: 0.8; margin-top: 5px; min-height: 20px; }
 
-        /* Скрываем пустые блоки статуса и результата */
         .status:empty, .result-text:empty {
             display: none;
             margin: 0;
@@ -492,6 +491,76 @@
             margin-top: 12px;
             font-size: 13px;
         }
+
+        .scroll-hint {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: none;
+            font-size: 24px;
+            line-height: 1;
+            cursor: pointer;
+            z-index: 4000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+            animation: hint-bounce 1.2s infinite;
+        }
+        .scroll-hint.show { display: flex; }
+        @keyframes hint-bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-6px); }
+        }
+
+        /* Адаптив для мобильных — в том числе компактная шапка (п.5) */
+        @media (max-width: 700px) {
+            body { padding: 6px; align-items: flex-start; }
+            .container { padding: 10px 12px; border-radius: 12px; }
+
+            /* Компактная шапка */
+            h1 { font-size: 16px; margin: 2px 0 6px; line-height: 1.2; }
+            .description {
+                font-size: 11px;
+                padding: 6px 8px;
+                margin-bottom: 6px;
+                line-height: 1.25;
+                border-radius: 8px;
+            }
+
+            .grid-wrapper {
+                margin-top: 4px;
+                min-height: 60px;
+                padding-bottom: 8px;
+                max-height: 52vh;
+            }
+            .grid-container { gap: 6px; }
+
+            .controls {
+                position: sticky;
+                bottom: 0;
+                margin: 8px -12px 0 -12px;
+                padding: 8px 10px 10px;
+                border-top: 1px solid var(--cell-border);
+                background: var(--bg-container);
+                box-shadow: 0 -4px 16px rgba(0,0,0,0.12);
+                z-index: 100;
+            }
+            .btn-row { gap: 6px; }
+            button { padding: 9px 12px; font-size: 13px; }
+            button.ghost-btn { padding: 9px 9px; font-size: 12px; }
+            .small-btn { padding: 7px 10px; font-size: 12px; }
+            .status { margin: 4px 0; font-size: 13px; }
+            .result-text { font-size: 12px; }
+            .modal { padding: 16px; border-radius: 12px; }
+            .modal h2 { font-size: 17px; }
+        }
     </style>
 </head>
 <body>
@@ -505,7 +574,7 @@
         <div id="grid" class="grid-container"></div>
     </div>
 
-    <div class="controls">
+    <div class="controls" id="controlsPanel">
         <div class="btn-row">
             <button id="startBtn">НАЧАТЬ УПРАЖНЕНИЕ</button>
             <button id="stopBtn" class="stop-btn" style="display:none;">ОСТАНОВИТЬ</button>
@@ -517,6 +586,8 @@
         <div id="resultText" class="result-text"></div>
     </div>
 </div>
+
+<button id="scrollHint" class="scroll-hint" aria-label="Прокрутить к кнопкам">↓</button>
 
 <!-- Модальное окно настроек -->
 <div id="settingsOverlay" class="modal-overlay">
@@ -695,6 +766,7 @@
 <script>
     const gridContainer = document.getElementById('grid');
     const gridWrapper = document.getElementById('gridWrapper');
+    const controlsPanel = document.getElementById('controlsPanel');
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
     const settingsToggleBtn = document.getElementById('settingsToggleBtn');
@@ -731,6 +803,7 @@
     const resetSettingsBtn = document.getElementById('resetSettingsBtn');
     const fitSizeBtn = document.getElementById('fitSizeBtn');
     const celebrationLayer = document.getElementById('celebrationLayer');
+    const scrollHint = document.getElementById('scrollHint');
 
     let gridSize = 3;
     let activeMask = [];
@@ -1331,7 +1404,24 @@
     function openResults() { renderStats(); resultsOverlay.classList.add('open'); }
     function closeResults() { resultsOverlay.classList.remove('open'); }
 
-    // Инициализация
+    function updateScrollHint() {
+        if (!controlsPanel) return;
+        const rect = controlsPanel.getBoundingClientRect();
+        const visible = rect.top < window.innerHeight - 40 && rect.bottom > 0;
+        if (!visible && window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 10) {
+            scrollHint.classList.add('show');
+        } else {
+            scrollHint.classList.remove('show');
+        }
+    }
+
+    scrollHint.addEventListener('click', () => {
+        controlsPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    window.addEventListener('scroll', updateScrollHint, { passive: true });
+    window.addEventListener('resize', updateScrollHint);
+
     applyCellSize();
     loadSettings();
     density = parseInt(densityRange.value) || 70;
@@ -1348,6 +1438,7 @@
     else createGrid(parseInt(sizeSelect.value), 'square');
 
     renderStats();
+    updateScrollHint();
 
     startBtn.addEventListener('click', startGame);
     stopBtn.addEventListener('click', () => stopGame(false, true));
@@ -1394,9 +1485,9 @@
         statusDiv.textContent = '';
     });
 
-    sizeSelect.addEventListener('change', () => { resetPreview(); saveSettings(); });
-    shapeSelect.addEventListener('change', () => { resetPreview(); saveSettings(); });
-    ringsSelect.addEventListener('change', () => { resetPreview(); saveSettings(); });
+    sizeSelect.addEventListener('change', () => { resetPreview(); saveSettings(); updateScrollHint(); });
+    shapeSelect.addEventListener('change', () => { resetPreview(); saveSettings(); updateScrollHint(); });
+    ringsSelect.addEventListener('change', () => { resetPreview(); saveSettings(); updateScrollHint(); });
     densityRange.addEventListener('input', (e) => {
         density = parseInt(e.target.value) || 70;
         densityValue.textContent = density + '%';
@@ -1454,7 +1545,6 @@
         }
     });
 
-    // PWA: регистрация service worker
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('./sw.js').catch(() => {});
