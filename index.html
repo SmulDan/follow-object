@@ -472,6 +472,28 @@
             80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
             100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
         }
+        /* Стили для текста помощи */
+        .help-content {
+            font-size: 14px;
+            line-height: 1.55;
+            color: var(--text-main);
+        }
+        .help-content h3 {
+            margin: 16px 0 6px;
+            font-size: 15px;
+            color: var(--text-main);
+        }
+        .help-content p { margin: 6px 0; }
+        .help-content ul, .help-content ol { margin: 6px 0 6px 20px; padding: 0; }
+        .help-content li { margin: 4px 0; }
+        .help-content .note {
+            background: var(--setting-bg);
+            border-left: 3px solid var(--status-color);
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-size: 13px;
+        }
     </style>
 </head>
 <body>
@@ -490,6 +512,7 @@
             <button id="startBtn">НАЧАТЬ УПРАЖНЕНИЕ</button>
             <button id="stopBtn" class="stop-btn" style="display:none;">ОСТАНОВИТЬ</button>
             <button id="settingsToggleBtn" class="ghost-btn">⚙ Настройки</button>
+            <button id="helpToggleBtn" class="ghost-btn">? Помощь</button>
         </div>
         <div id="status" class="status">Нажмите кнопку, чтобы начать</div>
         <div id="resultText" class="result-text"></div>
@@ -513,6 +536,7 @@
     </div>
 </div>
 
+<!-- Модальное окно настроек -->
 <div id="settingsOverlay" class="modal-overlay">
     <div class="modal">
         <button class="modal-close" id="modalCloseBtn">✕</button>
@@ -629,6 +653,40 @@
     </div>
 </div>
 
+<!-- Модальное окно помощи -->
+<div id="helpOverlay" class="modal-overlay">
+    <div class="modal">
+        <button class="modal-close" id="helpCloseBtn">✕</button>
+        <h2>Как играть</h2>
+        <div class="help-content">
+            <p>Упражнение тренирует концентрацию, распределение внимания, периферическое зрение и память.</p>
+
+            <h3>Ход игры</h3>
+            <ol>
+                <li>Нажмите <b>«Начать упражнение»</b>.</li>
+                <li>Объект появится на поле, затем исчезнет после первой команды.</li>
+                <li>Слушайте голосовые команды («вверх», «вниз», «влево», «вправо» или стороны света) и мысленно перемещайте объект.</li>
+                <li>После окончания игры кликните по клетке, где, по вашему мнению, остановился объект.</li>
+                <li>Если угадали — увидите поздравление и праздничные эффекты. Если нет — зелёным будет показано реальное положение объекта.</li>
+            </ol>
+
+            <h3>Настройки</h3>
+            <p>Кнопка <b>«⚙ Настройки»</b> открывает параметры: размер и форма поля, доля активных клеток для сгенерированного поля, количество ходов, скорость, ориентирование, объект, показ объекта во время игры, показ неактивных клеток, кольца вокруг поля, размер клеток, цветовая тема.</p>
+            <p>После изменения настроек нажмите <b>«Сохранить настройки»</b> — окно закроется, параметры запомнятся в браузере.</p>
+
+            <h3>Если не слышно голоса</h3>
+            <p>Озвучка работает через встроенный синтезатор речи браузера. На некоторых устройствах русского голоса может не быть. В этом случае включите <b>«Субтитры»</b> в настройках — команды будут дублироваться текстом в строке статуса.</p>
+
+            <h3>Статистика</h3>
+            <p>Внизу страницы ведётся статистика результатов: локальная (до перезагрузки страницы) и общая (сохраняется в браузере). Можно указать имя игрока. Данные не покидают ваше устройство.</p>
+
+            <div class="note">
+                Совет: для начинающих полезно включить «Показывать объект во время игры» и «Показывать неактивные клетки» — так проще освоиться. Постепенно усложняйте: увеличивайте количество ходов, скорость, размер поля, включайте кольца вокруг поля и сгенерированную форму.
+            </div>
+        </div>
+    </div>
+</div>
+
 <div id="celebrationLayer" class="celebration-layer"></div>
 
 <script>
@@ -637,8 +695,11 @@
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
     const settingsToggleBtn = document.getElementById('settingsToggleBtn');
+    const helpToggleBtn = document.getElementById('helpToggleBtn');
     const settingsOverlay = document.getElementById('settingsOverlay');
+    const helpOverlay = document.getElementById('helpOverlay');
     const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const helpCloseBtn = document.getElementById('helpCloseBtn');
     const saveSettingsBtn = document.getElementById('saveSettingsBtn');
     const statusDiv = document.getElementById('status');
     const resultText = document.getElementById('resultText');
@@ -1259,6 +1320,8 @@
 
     function openSettings() { settingsOverlay.classList.add('open'); }
     function closeSettings() { settingsOverlay.classList.remove('open'); }
+    function openHelp() { helpOverlay.classList.add('open'); }
+    function closeHelp() { helpOverlay.classList.remove('open'); }
 
     // Инициализация
     applyCellSize();
@@ -1288,8 +1351,18 @@
     settingsOverlay.addEventListener('click', (e) => {
         if (e.target === settingsOverlay) closeSettings();
     });
+
+    helpToggleBtn.addEventListener('click', openHelp);
+    helpCloseBtn.addEventListener('click', closeHelp);
+    helpOverlay.addEventListener('click', (e) => {
+        if (e.target === helpOverlay) closeHelp();
+    });
+
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && settingsOverlay.classList.contains('open')) closeSettings();
+        if (e.key === 'Escape') {
+            if (settingsOverlay.classList.contains('open')) closeSettings();
+            if (helpOverlay.classList.contains('open')) closeHelp();
+        }
     });
 
     saveSettingsBtn.addEventListener('click', () => {
