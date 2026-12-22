@@ -334,14 +334,6 @@
             flex-wrap: wrap;
             margin-top: 20px;
         }
-        .stats-panel {
-            background: var(--settings-panel-bg);
-            border-radius: 15px;
-            padding: 20px;
-            margin-top: 20px;
-            border: 1px solid var(--setting-border);
-        }
-        .stats-panel h2 { text-align: center; font-size: 20px; color: var(--text-main); margin-top: 0; }
         .stats-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; }
         .stats-tab {
             padding: 8px 18px;
@@ -472,7 +464,6 @@
             80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
             100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
         }
-        /* Стили для текста помощи */
         .help-content {
             font-size: 14px;
             line-height: 1.55;
@@ -513,26 +504,10 @@
             <button id="stopBtn" class="stop-btn" style="display:none;">ОСТАНОВИТЬ</button>
             <button id="settingsToggleBtn" class="ghost-btn">⚙ Настройки</button>
             <button id="helpToggleBtn" class="ghost-btn">? Помощь</button>
+            <button id="resultsToggleBtn" class="ghost-btn">📊 Результаты</button>
         </div>
         <div id="status" class="status">Нажмите кнопку, чтобы начать</div>
         <div id="resultText" class="result-text"></div>
-    </div>
-
-    <div class="stats-panel">
-        <h2>Статистика результатов</h2>
-        <div class="name-row">
-            <label for="playerNameInput" style="font-weight:bold;">Имя игрока:</label>
-            <input type="text" id="playerNameInput" placeholder="Введите имя" maxlength="30">
-            <button id="saveNameBtn" class="small-btn">Сохранить</button>
-        </div>
-        <div class="stats-tabs">
-            <div class="stats-tab active" data-tab="local">Локальная (до перезагрузки)</div>
-            <div class="stats-tab" data-tab="global">Общая (сохранённая)</div>
-        </div>
-        <div id="statsContent" class="stats-table-wrap"></div>
-        <div style="text-align:center;">
-            <button id="clearStatsBtn" class="stats-clear-btn">Очистить общую статистику</button>
-        </div>
     </div>
 </div>
 
@@ -678,11 +653,32 @@
             <p>Озвучка работает через встроенный синтезатор речи браузера. На некоторых устройствах русского голоса может не быть. В этом случае включите <b>«Субтитры»</b> в настройках — команды будут дублироваться текстом в строке статуса.</p>
 
             <h3>Статистика</h3>
-            <p>Внизу страницы ведётся статистика результатов: локальная (до перезагрузки страницы) и общая (сохраняется в браузере). Можно указать имя игрока. Данные не покидают ваше устройство.</p>
+            <p>Кнопка <b>«📊 Результаты»</b> открывает статистику: локальную (до перезагрузки страницы) и общую (сохраняется в браузере). Можно указать имя игрока. Данные не покидают ваше устройство.</p>
 
             <div class="note">
                 Совет: для начинающих полезно включить «Показывать объект во время игры» и «Показывать неактивные клетки» — так проще освоиться. Постепенно усложняйте: увеличивайте количество ходов, скорость, размер поля, включайте кольца вокруг поля и сгенерированную форму.
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно результатов -->
+<div id="resultsOverlay" class="modal-overlay">
+    <div class="modal">
+        <button class="modal-close" id="resultsCloseBtn">✕</button>
+        <h2>Статистика результатов</h2>
+        <div class="name-row">
+            <label for="playerNameInput" style="font-weight:bold;">Имя игрока:</label>
+            <input type="text" id="playerNameInput" placeholder="Введите имя" maxlength="30">
+            <button id="saveNameBtn" class="small-btn">Сохранить</button>
+        </div>
+        <div class="stats-tabs">
+            <div class="stats-tab active" data-tab="local">Локальная (до перезагрузки)</div>
+            <div class="stats-tab" data-tab="global">Общая (сохранённая)</div>
+        </div>
+        <div id="statsContent" class="stats-table-wrap"></div>
+        <div style="text-align:center;">
+            <button id="clearStatsBtn" class="stats-clear-btn">Очистить общую статистику</button>
         </div>
     </div>
 </div>
@@ -696,10 +692,13 @@
     const stopBtn = document.getElementById('stopBtn');
     const settingsToggleBtn = document.getElementById('settingsToggleBtn');
     const helpToggleBtn = document.getElementById('helpToggleBtn');
+    const resultsToggleBtn = document.getElementById('resultsToggleBtn');
     const settingsOverlay = document.getElementById('settingsOverlay');
     const helpOverlay = document.getElementById('helpOverlay');
+    const resultsOverlay = document.getElementById('resultsOverlay');
     const modalCloseBtn = document.getElementById('modalCloseBtn');
     const helpCloseBtn = document.getElementById('helpCloseBtn');
+    const resultsCloseBtn = document.getElementById('resultsCloseBtn');
     const saveSettingsBtn = document.getElementById('saveSettingsBtn');
     const statusDiv = document.getElementById('status');
     const resultText = document.getElementById('resultText');
@@ -1322,6 +1321,8 @@
     function closeSettings() { settingsOverlay.classList.remove('open'); }
     function openHelp() { helpOverlay.classList.add('open'); }
     function closeHelp() { helpOverlay.classList.remove('open'); }
+    function openResults() { renderStats(); resultsOverlay.classList.add('open'); }
+    function closeResults() { resultsOverlay.classList.remove('open'); }
 
     // Инициализация
     applyCellSize();
@@ -1358,10 +1359,17 @@
         if (e.target === helpOverlay) closeHelp();
     });
 
+    resultsToggleBtn.addEventListener('click', openResults);
+    resultsCloseBtn.addEventListener('click', closeResults);
+    resultsOverlay.addEventListener('click', (e) => {
+        if (e.target === resultsOverlay) closeResults();
+    });
+
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             if (settingsOverlay.classList.contains('open')) closeSettings();
             if (helpOverlay.classList.contains('open')) closeHelp();
+            if (resultsOverlay.classList.contains('open')) closeResults();
         }
     });
 
