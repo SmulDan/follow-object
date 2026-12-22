@@ -1,4 +1,4 @@
-const CACHE_NAME = 'follow-object-v1';
+const CACHE_NAME = 'follow-object-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -22,19 +22,19 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Стратегия network-first: при наличии сети берём свежий файл,
+  // а при отсутствии сети отдаём из кэша.
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((resp) => {
-        // Кэшируем только успешные ответы с нашего origin
-        try {
-          if (resp && resp.status === 200 && resp.type === 'basic') {
-            const clone = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-        } catch (e) { /* ignore */ }
-        return resp;
-      }).catch(() => caches.match('./index.html'));
+    fetch(event.request).then((resp) => {
+      try {
+        if (resp && resp.status === 200 && resp.type === 'basic') {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+      } catch (e) {}
+      return resp;
+    }).catch(() => {
+      return caches.match(event.request).then((cached) => cached || caches.match('./index.html'));
     })
   );
 });
