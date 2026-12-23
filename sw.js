@@ -1,4 +1,4 @@
-const CACHE_NAME = 'follow-object-v6';
+const CACHE_NAME = 'follow-object-v7';
 const ASSETS = [
   './',
   './index.html',
