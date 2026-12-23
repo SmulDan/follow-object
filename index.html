@@ -145,8 +145,8 @@
             border: 1px solid var(--cell-border);
             color: var(--text-main);
             border-radius: 8px;
-            padding: 6px 10px;
-            font-size: 13px;
+            padding: 5px 9px;
+            font-size: 12px;
             cursor: pointer;
             opacity: 0.8;
             font-weight: normal;
@@ -260,26 +260,31 @@
         }
         .controls {
             text-align: center;
-            margin: 80px 0 20px 0;
-            padding-top: 30px;
+            margin: 60px 0 20px 0;
+            padding-top: 20px;
             border-top: 1px solid var(--cell-border);
             position: relative;
             z-index: 2;
             background: var(--bg-container);
         }
+        .feedback-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
         .btn-row {
             display: flex;
             justify-content: center;
-            gap: 15px;
+            gap: 12px;
             flex-wrap: wrap;
         }
         button {
             background: var(--btn-bg);
             color: var(--btn-text);
             border: none;
-            padding: 12px 30px;
+            padding: 9px 20px;
             border-radius: 10px;
-            font-size: 16px;
+            font-size: 13.5px;
             cursor: pointer;
             font-weight: bold;
             transition: transform 0.1s;
@@ -288,19 +293,21 @@
         button:hover { transform: scale(1.05); }
         button:disabled { opacity: 0.5; cursor: not-allowed; }
         button.stop-btn { background: linear-gradient(90deg, #e53935, #c62828); }
-        button.small-btn { padding: 8px 16px; font-size: 14px; }
+        button.small-btn { padding: 7px 14px; font-size: 13px; }
         button.ghost-btn {
             background: transparent;
             color: var(--text-main);
             border: 1px solid var(--cell-border);
+            padding: 9px 15px;
+            font-size: 13px;
         }
         .btn-link {
             display: inline-block;
             background: var(--btn-bg);
             color: var(--btn-text);
-            padding: 8px 16px;
+            padding: 6px 14px;
             border-radius: 8px;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: bold;
             text-decoration: none;
             cursor: pointer;
@@ -634,6 +641,9 @@
                 z-index: 2;
                 width: 100%;
             }
+            .feedback-row {
+                display: none;
+            }
             .btn-row {
                 display: flex;
                 flex-wrap: wrap;
@@ -644,15 +654,15 @@
             #startBtn, #stopBtn {
                 flex: 1 1 100%;
                 width: 100%;
-                padding: 10px 12px;
-                font-size: 14px;
+                padding: 9px 12px;
+                font-size: 13px;
                 border-radius: 10px;
             }
             .btn-row .ghost-btn {
                 flex: 1 1 0;
                 min-width: 0;
-                padding: 9px 4px;
-                font-size: 12px;
+                padding: 8px 4px;
+                font-size: 11.5px;
                 border-radius: 8px;
                 text-align: center;
                 white-space: nowrap;
@@ -711,6 +721,9 @@
     </div>
 
     <div class="controls" id="controlsPanel">
+        <div class="feedback-row">
+            <a id="feedbackLinkMain" class="btn-link hidden" target="_blank" rel="noopener">✍️ Оставить отзыв</a>
+        </div>
         <div class="btn-row">
             <button id="startBtn">НАЧАТЬ УПРАЖНЕНИЕ</button>
             <button id="stopBtn" class="stop-btn" style="display:none;">ОСТАНОВИТЬ</button>
@@ -906,7 +919,7 @@
 <div id="celebrationLayer" class="celebration-layer"></div>
 
 <script>
-    const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSftTCDNrml_Wetnhxk_ASDFDfV5J8Jn3ioR8QLbUxDn24_yRw/viewform'; // Вставьте сюда ссылку на Google Форму, например: 'https://forms.gle/xxxxxxxxxxxx'
+    const FEEDBACK_URL = 'https://docs.google.com/forms/d/1Jnsb2alK4Dusuh-uxMoLK0hkP4C6ebnvcGxgN25ZIbc/edit'; // Вставьте сюда ссылку на Google Форму, например: 'https://forms.gle/xxxxxxxxxxxx'
 
     const gridContainer = document.getElementById('grid');
     const gridWrapper = document.getElementById('gridWrapper');
@@ -1630,6 +1643,7 @@
 
     function setupFeedbackLinks() {
         const links = [
+            document.getElementById('feedbackLinkMain'),
             document.getElementById('feedbackLinkHelp'),
             document.getElementById('feedbackLinkResults')
         ];
