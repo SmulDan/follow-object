@@ -132,10 +132,15 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.3);
             transition: background 0.3s;
         }
-        .exit-btn {
+        .top-actions {
             position: absolute;
             top: 12px;
             right: 14px;
+            display: flex;
+            gap: 6px;
+            z-index: 10;
+        }
+        .top-btn {
             background: transparent;
             border: 1px solid var(--cell-border);
             color: var(--text-main);
@@ -143,11 +148,12 @@
             padding: 6px 10px;
             font-size: 13px;
             cursor: pointer;
-            opacity: 0.75;
-            z-index: 10;
+            opacity: 0.8;
             font-weight: normal;
+            white-space: nowrap;
         }
-        .exit-btn:hover { opacity: 1; }
+        .top-btn:hover { opacity: 1; }
+        .top-btn.hidden { display: none; }
         h1 { text-align: center; font-size: 24px; margin-top: 0; color: var(--text-main); }
         .description {
             background: var(--desc-bg);
@@ -181,7 +187,7 @@
             display: grid;
             gap: 8px;
             justify-content: center;
-            margin: auto; /* безопасное центрирование: при переполнении не режет левый/верхний край */
+            margin: auto;
         }
         .grid-placeholder {
             font-size: 15px;
@@ -554,9 +560,12 @@
                 overflow: hidden;
                 background: var(--bg-container);
             }
-            .exit-btn {
+            .top-actions {
                 top: 4px;
                 right: 6px;
+                gap: 4px;
+            }
+            .top-btn {
                 padding: 4px 7px;
                 font-size: 11px;
             }
@@ -565,7 +574,7 @@
                 font-size: 15px;
                 line-height: 1.2;
                 margin: 2px 0 6px;
-                padding: 0 58px;
+                padding: 0 115px;
             }
             .description {
                 display: none;
@@ -660,7 +669,11 @@
 </head>
 <body>
 <div class="container">
-    <button id="exitBtn" class="exit-btn" title="Выйти из приложения">⏻ Выход</button>
+    <div class="top-actions">
+        <button id="installBtn" class="top-btn hidden" title="Установить приложение">📲 Установить</button>
+        <button id="openBrowserBtn" class="top-btn hidden" title="Открыть в браузере">🌐 В браузере</button>
+        <button id="exitBtn" class="top-btn" title="Выйти из приложения">⏻ Выход</button>
+    </div>
     <h1>Упражнение «Следи за объектом»</h1>
     <div class="description">
         Упражнение направлено на развитие концентрации и распределения внимания. Способствует формированию периферического зрения, навыка скорочтения, ориентировании в пространстве, помогает развить память.
@@ -823,8 +836,8 @@
             <h3>Статистика</h3>
             <p>Кнопка <b>«📊 Результаты»</b> открывает статистику: локальную (до перезагрузки страницы) и общую (сохраняется в браузере). Можно указать имя игрока. Данные не покидают ваше устройство.</p>
 
-            <h3>Выход из приложения</h3>
-            <p>Кнопка <b>«⏻ Выход»</b> в правом верхнем углу пытается закрыть приложение. Если браузер этого не делает, закройте его системной кнопкой «Домой» или смахните из списка приложений.</p>
+            <h3>Установка и работа в мессенджерах</h3>
+            <p>Игра сразу работает внутри Telegram, WhatsApp и других мессенджеров — устанавливать ничего не обязательно. Если хотите иконку на главном экране: на Android нажмите <b>«🌐 В браузере»</b> (или откройте ссылку в Chrome), затем <b>«📲 Установить»</b>. На iPhone откройте ссылку в Safari → «Поделиться» → «На экран „Домой“».</p>
 
             <div class="note">
                 Совет: для начинающих полезно включить «Показывать объект во время игры» и «Показывать неактивные клетки» — так проще освоиться. Постепенно усложняйте: увеличивайте количество ходов, скорость, размер поля, включайте кольца вокруг поля и сгенерированную форму.
@@ -860,6 +873,8 @@
     const gridWrapper = document.getElementById('gridWrapper');
     const gridScroll = document.getElementById('gridScroll');
     const exitBtn = document.getElementById('exitBtn');
+    const installBtn = document.getElementById('installBtn');
+    const openBrowserBtn = document.getElementById('openBrowserBtn');
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
     const settingsToggleBtn = document.getElementById('settingsToggleBtn');
@@ -913,6 +928,7 @@
     let density = 70;
     let minRow, maxRow, minCol, maxCol;
     let currentGameSettings = null;
+    let deferredPrompt = null;
 
     let localStats = [];
     let playerName = localStorage.getItem('gamePlayerName') || 'Гость';
@@ -920,6 +936,11 @@
 
     const dirNames = { up: 'вверх', down: 'вниз', left: 'влево', right: 'вправо' };
     const compassNames = { up: 'Север', down: 'Юг', left: 'Запад', right: 'Восток' };
+
+    const ua = navigator.userAgent || '';
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isMessenger = /Telegram|TelegramBot|WhatsApp|VKWebApp|VK\/|Instagram|FBAN|FBAV|Line\/|MicroMessenger/i.test(ua);
+    const isAndroidWebView = /Android/i.test(ua) && (/wv/i.test(ua) || isMessenger);
 
     const synth = window.speechSynthesis;
     function speak(text) {
@@ -1536,14 +1557,64 @@
     function openResults() { renderStats(); resultsOverlay.classList.add('open'); }
     function closeResults() { resultsOverlay.classList.remove('open'); }
 
-    exitBtn.addEventListener('click', () => {
-        window.close();
-        setTimeout(() => {
-            if (!document.hidden) {
-                statusDiv.textContent = 'Если приложение не закрылось, используйте системную кнопку «Домой» или смахните приложение.';
+    // Умное поведение верхних кнопок в зависимости от окружения
+    function setupEnvironmentButtons() {
+        if (isAndroidWebView || isMessenger) {
+            // Внутри мессенджера/WebView: выход делает сам мессенджер, кнопку скрываем
+            exitBtn.classList.add('hidden');
+            if (/Android/i.test(ua)) {
+                openBrowserBtn.classList.remove('hidden');
             }
-        }, 400);
+        } else if (isStandalone) {
+            exitBtn.classList.remove('hidden');
+        } else {
+            exitBtn.classList.remove('hidden');
+        }
+
+        openBrowserBtn.addEventListener('click', () => {
+            const current = location.href;
+            const noScheme = current.replace(/^https?:\/\//, '');
+            const intentUrl = `intent://${noScheme}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(current)};end`;
+            window.location.href = intentUrl;
+        });
+
+        exitBtn.addEventListener('click', () => {
+            window.close();
+            setTimeout(() => {
+                if (!document.hidden) {
+                    if (isStandalone) {
+                        statusDiv.textContent = 'Если приложение не закрылось, используйте системную кнопку «Домой».';
+                    } else {
+                        statusDiv.textContent = 'Вкладку можно закрыть крестиком в браузере.';
+                    }
+                }
+            }, 400);
+        });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isMessenger && !isAndroidWebView) {
+            installBtn.classList.remove('hidden');
+        }
     });
+
+    installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        try {
+            await deferredPrompt.userChoice;
+        } catch (e) {}
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+        installBtn.classList.add('hidden');
+    });
+
+    setupEnvironmentButtons();
 
     applyCellSize();
     loadSettings();
