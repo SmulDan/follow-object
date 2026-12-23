@@ -1,4 +1,4 @@
-const CACHE_NAME = 'follow-object-v3';
+const CACHE_NAME = 'follow-object-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -22,8 +22,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // Стратегия network-first: при наличии сети берём свежий файл,
-  // а при отсутствии сети отдаём из кэша.
   event.respondWith(
     fetch(event.request).then((resp) => {
       try {
