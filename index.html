@@ -145,8 +145,8 @@
             border: 1px solid var(--cell-border);
             color: var(--text-main);
             border-radius: 8px;
-            padding: 5px 9px;
-            font-size: 12px;
+            padding: 4px 8px;
+            font-size: 11.5px;
             cursor: pointer;
             opacity: 0.8;
             font-weight: normal;
@@ -260,59 +260,56 @@
         }
         .controls {
             text-align: center;
-            margin: 60px 0 20px 0;
-            padding-top: 20px;
+            margin: 50px 0 20px 0;
+            padding-top: 18px;
             border-top: 1px solid var(--cell-border);
             position: relative;
             z-index: 2;
             background: var(--bg-container);
         }
-        .feedback-row {
-            display: flex;
-            justify-content: flex-end;
-            margin-bottom: 10px;
-        }
         .btn-row {
             display: flex;
             justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: nowrap;
         }
         button {
             background: var(--btn-bg);
             color: var(--btn-text);
             border: none;
-            padding: 9px 20px;
+            padding: 8px 14px;
             border-radius: 10px;
-            font-size: 13.5px;
+            font-size: 12.5px;
             cursor: pointer;
             font-weight: bold;
             transition: transform 0.1s;
-            white-space: normal;
+            white-space: nowrap;
         }
         button:hover { transform: scale(1.05); }
         button:disabled { opacity: 0.5; cursor: not-allowed; }
         button.stop-btn { background: linear-gradient(90deg, #e53935, #c62828); }
-        button.small-btn { padding: 7px 14px; font-size: 13px; }
+        button.small-btn { padding: 6px 12px; font-size: 12px; }
         button.ghost-btn {
             background: transparent;
             color: var(--text-main);
             border: 1px solid var(--cell-border);
-            padding: 9px 15px;
-            font-size: 13px;
+            padding: 8px 11px;
+            font-size: 12px;
         }
         .btn-link {
             display: inline-block;
-            background: var(--btn-bg);
-            color: var(--btn-text);
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-size: 13px;
+            background: linear-gradient(90deg, #ef6c00, #fb8c00);
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
             font-weight: bold;
             text-decoration: none;
             cursor: pointer;
             transition: transform 0.1s;
             white-space: nowrap;
+            border: none;
         }
         .btn-link:hover { transform: scale(1.05); }
         .btn-link.hidden { display: none; }
@@ -641,7 +638,7 @@
                 z-index: 2;
                 width: 100%;
             }
-            .feedback-row {
+            #feedbackLinkMain {
                 display: none;
             }
             .btn-row {
@@ -721,15 +718,13 @@
     </div>
 
     <div class="controls" id="controlsPanel">
-        <div class="feedback-row">
-            <a id="feedbackLinkMain" class="btn-link hidden" target="_blank" rel="noopener">✍️ Оставить отзыв</a>
-        </div>
         <div class="btn-row">
             <button id="startBtn">НАЧАТЬ УПРАЖНЕНИЕ</button>
             <button id="stopBtn" class="stop-btn" style="display:none;">ОСТАНОВИТЬ</button>
             <button id="settingsToggleBtn" class="ghost-btn">⚙ Настройки</button>
             <button id="helpToggleBtn" class="ghost-btn">? Помощь</button>
             <button id="resultsToggleBtn" class="ghost-btn">📊 Результаты</button>
+            <a id="feedbackLinkMain" class="btn-link hidden" target="_blank" rel="noopener">✍️ Оставить отзыв</a>
         </div>
         <div id="status" class="status"></div>
         <div id="resultText" class="result-text"></div>
@@ -919,7 +914,7 @@
 <div id="celebrationLayer" class="celebration-layer"></div>
 
 <script>
-    const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSftTCDNrml_Wetnhxk_ASDFDfV5J8Jn3ioR8QLbUxDn24_yRw/viewform'; // Вставьте сюда ссылку на Google Форму, например: 'https://forms.gle/xxxxxxxxxxxx'
+    const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSftTCDNrml_Wetnhxk_ASDFDfV5J8Jn3ioR8QLbUxDn24_yRw/viewform'; // Вставьте сюда ссылку на Google Форму (для заполнения, не /edit!)
 
     const gridContainer = document.getElementById('grid');
     const gridWrapper = document.getElementById('gridWrapper');
