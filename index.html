@@ -184,7 +184,9 @@
         .side-arrow {
             flex: 0 0 auto;
             width: 64px;
-            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-size: 52px;
             font-weight: bold;
             color: var(--status-color);
@@ -608,9 +610,6 @@
             .side-arrow {
                 width: 34px;
                 font-size: 28px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
             }
             .controls {
                 flex: 0 0 auto;
@@ -1411,7 +1410,7 @@
             const cell = gridContainer.children[idx];
             if (cell) { cell.textContent = currentObject; cell.classList.add('correct'); }
             statusDiv.textContent = 'Поздравляем! Вы точно указали положение объекта! 🎉';
-            resultText.textContent = 'Верно!';
+            resultText.textContent = '';
             celebrate();
         } else {
             const idx = r * gridSize + c;
@@ -1431,7 +1430,7 @@
                 renderExtendedGrid(true);
             }
             statusDiv.textContent = 'Не угадали. Красным отмечен ваш выбор, зелёным — реальное положение объекта.';
-            resultText.textContent = 'Неверно.';
+            resultText.textContent = '';
         }
     }
 
