@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Упражнение «Следи за объектом»</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#7b1fa2">
@@ -109,10 +109,11 @@
             --desc-border: #444444;
             --settings-panel-bg: #0a0a0a;
         }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: var(--bg-page);
-            margin: 0;
             padding: 20px;
             display: flex;
             justify-content: center;
@@ -122,15 +123,31 @@
             transition: background 0.3s;
         }
         .container {
+            position: relative;
             background: var(--bg-container);
             border-radius: 20px;
             padding: 30px;
             max-width: 900px;
             width: 100%;
-            box-sizing: border-box;
             box-shadow: 0 10px 30px rgba(0,0,0,0.3);
             transition: background 0.3s;
         }
+        .exit-btn {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            background: transparent;
+            border: 1px solid var(--cell-border);
+            color: var(--text-main);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 13px;
+            cursor: pointer;
+            opacity: 0.75;
+            z-index: 10;
+            font-weight: normal;
+        }
+        .exit-btn:hover { opacity: 1; }
         h1 { text-align: center; font-size: 24px; margin-top: 0; color: var(--text-main); }
         .description {
             background: var(--desc-bg);
@@ -148,14 +165,38 @@
             margin: 20px 0 0 0;
             min-height: 120px;
             padding-bottom: 60px;
-            overflow: auto;
-            max-height: 70vh;
             position: relative;
+        }
+        .grid-scroll {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-height: 70vh;
+            overflow: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
         .grid-container {
             display: grid;
             gap: 8px;
             justify-content: center;
+        }
+        .side-arrow {
+            flex: 0 0 auto;
+            width: 64px;
+            text-align: center;
+            font-size: 52px;
+            font-weight: bold;
+            color: var(--status-color);
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.15s, transform 0.15s;
+            user-select: none;
+            pointer-events: none;
+        }
+        .side-arrow.show {
+            opacity: 1;
+            transform: scale(1.1);
         }
         .grid-placeholder {
             font-size: 15px;
@@ -250,6 +291,7 @@
             cursor: pointer;
             font-weight: bold;
             transition: transform 0.1s;
+            white-space: normal;
         }
         button:hover { transform: scale(1.05); }
         button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -480,8 +522,7 @@
             font-size: 14px;
             line-height: 1.55;
             color: var(--text-main);
-            padding-bottom: 6px;
-            box-sizing: border-box;
+            padding-bottom: 10px;
         }
         .help-content h3 {
             margin: 16px 0 6px;
@@ -502,92 +543,157 @@
         }
 
         @media (max-width: 768px) {
+            html, body {
+                height: 100%;
+                overflow: hidden;
+            }
             body {
-                padding: 8px 8px 0 8px;
-                align-items: flex-start;
+                padding: 0;
+                margin: 0;
+                display: block;
+                background: var(--bg-container);
+                min-height: 0;
             }
             .container {
-                padding: 12px 12px 16px;
-                padding-bottom: 170px;
-                border-radius: 14px;
+                display: flex;
+                flex-direction: column;
+                height: 100vh;
+                height: 100dvh;
+                max-width: none;
+                width: 100%;
+                margin: 0;
+                border-radius: 0;
+                padding: 8px 10px 0 10px;
+                box-shadow: none;
+                overflow: hidden;
+                background: var(--bg-container);
+            }
+            .exit-btn {
+                top: 4px;
+                right: 6px;
+                padding: 4px 7px;
+                font-size: 11px;
             }
             h1 {
-                font-size: 17px;
-                margin: 0 0 4px;
-                line-height: 1.15;
+                flex: 0 0 auto;
+                font-size: 15px;
+                line-height: 1.2;
+                margin: 2px 0 6px;
+                padding: 0 58px;
             }
             .description {
                 display: none;
             }
             .grid-wrapper {
+                flex: 1 1 auto;
+                min-height: 0;
                 margin: 0;
-                padding-bottom: 0;
-                min-height: 80px;
-                max-height: calc(100dvh - 190px);
+                padding: 6px 0;
+                max-height: none;
+                overflow: hidden;
+                display: flex;
+                align-items: stretch;
+            }
+            .grid-scroll {
+                max-height: none;
+                height: 100%;
                 overflow: auto;
+                display: flex;
+                align-items: center;
+                justify-content: center;
             }
-            .grid-container { gap: 6px; }
-
+            .grid-container {
+                gap: 6px;
+            }
+            .side-arrow {
+                width: 34px;
+                font-size: 28px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
             .controls {
-                position: fixed;
-                left: 0;
-                right: 0;
-                bottom: 0;
+                flex: 0 0 auto;
+                position: static;
                 margin: 0;
-                padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+                padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px));
                 border-top: 1px solid var(--cell-border);
-                border-radius: 14px 14px 0 0;
                 background: var(--bg-container);
-                box-shadow: 0 -4px 20px rgba(0,0,0,0.18);
-                z-index: 1000;
+                box-shadow: none;
+                z-index: 2;
+                width: 100%;
             }
-            .btn-row { gap: 6px; }
-            .btn-row button {
+            .btn-row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                justify-content: center;
+                align-items: stretch;
+            }
+            #startBtn, #stopBtn {
+                flex: 1 1 100%;
+                width: 100%;
                 padding: 10px 12px;
-                font-size: 13px;
-                border-radius: 8px;
+                font-size: 14px;
+                border-radius: 10px;
             }
-            .btn-row button.ghost-btn {
-                padding: 10px 10px;
+            .btn-row .ghost-btn {
+                flex: 1 1 0;
+                min-width: 0;
+                padding: 9px 4px;
                 font-size: 12px;
+                border-radius: 8px;
+                text-align: center;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
             .small-btn { padding: 7px 10px; font-size: 12px; }
-            .status { margin: 5px 0 0; font-size: 12px; min-height: 16px; }
-            .result-text { font-size: 12px; margin-top: 2px; min-height: 16px; }
-
+            .status {
+                margin: 6px 0 0;
+                font-size: 12px;
+                min-height: 16px;
+            }
+            .result-text {
+                font-size: 12px;
+                margin-top: 2px;
+                min-height: 16px;
+            }
             .modal-overlay {
-                padding: 12px;
+                padding: 10px;
             }
             .modal {
-                padding: 16px 16px 20px;
+                padding: 16px 14px 18px;
                 border-radius: 12px;
-                max-height: calc(100vh - 24px);
-                max-height: calc(100dvh - 24px);
+                max-height: calc(100vh - 20px);
+                max-height: calc(100dvh - 20px);
             }
             .modal h2 {
                 font-size: 17px;
                 margin-bottom: 8px;
             }
             .help-content {
-                font-size: 13.5px;
+                font-size: 13px;
                 line-height: 1.5;
-                padding-bottom: 10px;
-            }
-            .help-content .note {
-                margin-bottom: 6px;
+                padding-bottom: 14px;
             }
         }
     </style>
 </head>
 <body>
 <div class="container">
+    <button id="exitBtn" class="exit-btn" title="Выйти из приложения">⏻ Выход</button>
     <h1>Упражнение «Следи за объектом»</h1>
     <div class="description">
         Упражнение направлено на развитие концентрации и распределения внимания. Способствует формированию периферического зрения, навыка скорочтения, ориентировании в пространстве, помогает развить память.
     </div>
 
     <div class="grid-wrapper" id="gridWrapper">
-        <div id="grid" class="grid-container"></div>
+        <div class="side-arrow" id="arrowLeft" aria-hidden="true"></div>
+        <div class="grid-scroll" id="gridScroll">
+            <div id="grid" class="grid-container"></div>
+        </div>
+        <div class="side-arrow" id="arrowRight" aria-hidden="true"></div>
     </div>
 
     <div class="controls" id="controlsPanel">
@@ -657,9 +763,10 @@
             <div class="setting-item">
                 <label>Ориентирование</label>
                 <select id="orientSelect">
-                    <option value="directions">Направления</option>
-                    <option value="compass">Стороны света</option>
+                    <option value="directions">Направления (вверх, вниз, влево, вправо)</option>
+                    <option value="compass">Стороны света (север, юг, запад, восток)</option>
                 </select>
+                <span style="font-size:11px; opacity:0.7;">Как называются команды</span>
             </div>
             <div class="setting-item">
                 <label>Субтитры</label>
@@ -686,6 +793,11 @@
                 <label>Показывать неактивные клетки</label>
                 <input type="checkbox" id="showInactiveCheck" checked>
                 <span style="font-size:12px;">(Бледные клетки для ориентации)</span>
+            </div>
+            <div class="setting-item">
+                <label>Показывать стрелки команд</label>
+                <input type="checkbox" id="showArrowsCheck" checked>
+                <span style="font-size:12px;">(Дублировать направление стрелками по бокам поля)</span>
             </div>
             <div class="setting-item">
                 <label>Колец вокруг поля</label>
@@ -731,12 +843,13 @@
                 <li>Нажмите <b>«Начать упражнение»</b>.</li>
                 <li>Объект появится на поле, затем исчезнет после первой команды.</li>
                 <li>Слушайте голосовые команды («вверх», «вниз», «влево», «вправо» или стороны света) и мысленно перемещайте объект.</li>
+                <li>По бокам поля стрелками дублируется направление текущей команды (можно отключить в настройках).</li>
                 <li>После окончания игры кликните по клетке, где, по вашему мнению, остановился объект.</li>
                 <li>Если угадали — увидите поздравление и праздничные эффекты. Если нет — зелёным будет показано реальное положение объекта.</li>
             </ol>
 
             <h3>Настройки</h3>
-            <p>Кнопка <b>«⚙ Настройки»</b> открывает параметры: размер и форма поля, доля активных клеток для сгенерированного поля, количество ходов, скорость, ориентирование, объект, показ объекта во время игры, показ неактивных клеток, кольца вокруг поля, размер клеток, цветовая тема.</p>
+            <p>Кнопка <b>«⚙ Настройки»</b> открывает параметры: размер и форма поля, доля активных клеток для сгенерированного поля, количество ходов, скорость, ориентирование, объект, показ объекта во время игры, показ неактивных клеток, показ стрелок команд, кольца вокруг поля, размер клеток, цветовая тема.</p>
             <p>После изменения настроек нажмите <b>«Сохранить настройки»</b> — окно закроется, параметры запомнятся в браузере.</p>
 
             <h3>Если не слышно голоса</h3>
@@ -744,6 +857,9 @@
 
             <h3>Статистика</h3>
             <p>Кнопка <b>«📊 Результаты»</b> открывает статистику: локальную (до перезагрузки страницы) и общую (сохраняется в браузере). Можно указать имя игрока. Данные не покидают ваше устройство.</p>
+
+            <h3>Выход из приложения</h3>
+            <p>Кнопка <b>«⏻ Выход»</b> в правом верхнем углу пытается закрыть приложение. Если браузер этого не делает, закройте его системной кнопкой «Домой» или смахните из списка приложений.</p>
 
             <div class="note">
                 Совет: для начинающих полезно включить «Показывать объект во время игры» и «Показывать неактивные клетки» — так проще освоиться. Постепенно усложняйте: увеличивайте количество ходов, скорость, размер поля, включайте кольца вокруг поля и сгенерированную форму.
@@ -777,6 +893,10 @@
 <script>
     const gridContainer = document.getElementById('grid');
     const gridWrapper = document.getElementById('gridWrapper');
+    const gridScroll = document.getElementById('gridScroll');
+    const arrowLeft = document.getElementById('arrowLeft');
+    const arrowRight = document.getElementById('arrowRight');
+    const exitBtn = document.getElementById('exitBtn');
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
     const settingsToggleBtn = document.getElementById('settingsToggleBtn');
@@ -802,6 +922,7 @@
     const objectSelect = document.getElementById('objectSelect');
     const showObjectCheck = document.getElementById('showObjectCheck');
     const showInactiveCheck = document.getElementById('showInactiveCheck');
+    const showArrowsCheck = document.getElementById('showArrowsCheck');
     const ringsSelect = document.getElementById('ringsSelect');
     const cellSizeRange = document.getElementById('cellSizeRange');
     const cellSizeValue = document.getElementById('cellSizeValue');
@@ -823,6 +944,7 @@
     let isGuessing = false;
     let gameInterval = null;
     let gameStartTimeout = null;
+    let arrowTimeout = null;
     let currentObject = '🐱';
     let showObjectDuringGame = false;
     let showInactive = true;
@@ -838,6 +960,7 @@
 
     const dirNames = { up: 'вверх', down: 'вниз', left: 'влево', right: 'вправо' };
     const compassNames = { up: 'Север', down: 'Юг', left: 'Запад', right: 'Восток' };
+    const arrowSymbols = { up: '↑', down: '↓', left: '←', right: '→' };
 
     const synth = window.speechSynthesis;
     function speak(text) {
@@ -847,6 +970,27 @@
         utter.rate = 1.0;
         synth.speak(utter);
         if (subtitlesCheck.checked) statusDiv.textContent = `Команда: ${text}`;
+    }
+
+    function showCommandArrow(dir) {
+        if (!showArrowsCheck.checked) return;
+        const sym = arrowSymbols[dir];
+        if (!sym) return;
+        arrowLeft.textContent = sym;
+        arrowRight.textContent = sym;
+        arrowLeft.classList.add('show');
+        arrowRight.classList.add('show');
+        clearTimeout(arrowTimeout);
+        arrowTimeout = setTimeout(() => {
+            arrowLeft.classList.remove('show');
+            arrowRight.classList.remove('show');
+        }, 700);
+    }
+
+    function hideArrows() {
+        clearTimeout(arrowTimeout);
+        arrowLeft.classList.remove('show');
+        arrowRight.classList.remove('show');
     }
 
     function applyCellSize() {
@@ -860,7 +1004,7 @@
     }
 
     function fitCellSizeToWrapper() {
-        const wrapperWidth = gridWrapper.clientWidth || 800;
+        const wrapperWidth = (gridScroll.clientWidth || 800);
         const cols = gridSize + 2 * rings;
         const gap = 8;
         const available = wrapperWidth - 40;
@@ -883,6 +1027,7 @@
             object: objectSelect.value,
             showObject: showObjectCheck.checked,
             showInactive: showInactiveCheck.checked,
+            showArrows: showArrowsCheck.checked,
             rings: ringsSelect.value,
             cellSize: cellSizeRange.value,
             theme: themeSelect.value
@@ -904,6 +1049,7 @@
         if (s.object) objectSelect.value = s.object;
         if (typeof s.showObject === 'boolean') showObjectCheck.checked = s.showObject;
         if (typeof s.showInactive === 'boolean') showInactiveCheck.checked = s.showInactive;
+        if (typeof s.showArrows === 'boolean') showArrowsCheck.checked = s.showArrows;
         if (s.rings !== undefined) ringsSelect.value = s.rings;
         if (s.cellSize) { cellSizeRange.value = s.cellSize; cellSize = parseInt(s.cellSize) || 45; applyCellSize(); }
         if (s.theme) { themeSelect.value = s.theme; applyTheme(s.theme); }
@@ -923,6 +1069,7 @@
         objectSelect.value = '🐱';
         showObjectCheck.checked = false;
         showInactiveCheck.checked = true;
+        showArrowsCheck.checked = true;
         ringsSelect.value = '0';
         cellSizeRange.value = '45';
         cellSize = 45;
@@ -986,7 +1133,7 @@
         return true;
     }
 
-    function pickStartCell(size, mask) {
+    function pickStartCell(size, mask, avoid) {
         const actives = [];
         for (let r = 0; r < size; r++)
             for (let c = 0; c < size; c++)
@@ -995,31 +1142,46 @@
 
         const centerRow = (size - 1) / 2;
         const centerCol = (size - 1) / 2;
+        const isAvoid = (cell) => avoid && cell.row === avoid.row && cell.col === avoid.col;
 
-        let maxEdge = -1;
-        for (const cell of actives) {
+        const ranked = actives.slice().sort((a, b) => {
+            const edgeA = Math.min(a.row, size - 1 - a.row, a.col, size - 1 - a.col);
+            const edgeB = Math.min(b.row, size - 1 - b.row, b.col, size - 1 - b.col);
+            if (edgeB !== edgeA) return edgeB - edgeA;
+            const distA = Math.hypot(a.row - centerRow, a.col - centerCol);
+            const distB = Math.hypot(b.row - centerRow, b.col - centerCol);
+            return distA - distB;
+        });
+
+        const top = ranked[0];
+        const topEdge = Math.min(top.row, size - 1 - top.row, top.col, size - 1 - top.col);
+        const topDist = Math.hypot(top.row - centerRow, top.col - centerCol);
+        let best = actives.filter(cell => {
             const edge = Math.min(cell.row, size - 1 - cell.row, cell.col, size - 1 - cell.col);
-            if (edge > maxEdge) maxEdge = edge;
-        }
-        let candidates = actives;
-        if (maxEdge > 0) {
-            candidates = actives.filter(cell => {
-                const edge = Math.min(cell.row, size - 1 - cell.row, cell.col, size - 1 - cell.col);
-                return edge === maxEdge;
-            });
-        }
+            const dist = Math.hypot(cell.row - centerRow, cell.col - centerCol);
+            return edge === topEdge && Math.abs(dist - topDist) < 1e-9;
+        });
 
-        let minDist = Infinity;
-        let best = [];
-        for (const cell of candidates) {
-            const d = Math.sqrt(Math.pow(cell.row - centerRow, 2) + Math.pow(cell.col - centerCol, 2));
-            if (d < minDist) { minDist = d; best = [cell]; }
-            else if (Math.abs(d - minDist) < 1e-9) best.push(cell);
+        let pool = best.filter(c => !isAvoid(c));
+        if (pool.length === 0) {
+            const rest = ranked.filter(c => !isAvoid(c));
+            if (rest.length) {
+                const t = rest[0];
+                const tEdge = Math.min(t.row, size - 1 - t.row, t.col, size - 1 - t.col);
+                const tDist = Math.hypot(t.row - centerRow, t.col - centerCol);
+                pool = rest.filter(cell => {
+                    const edge = Math.min(cell.row, size - 1 - cell.row, cell.col, size - 1 - cell.col);
+                    const dist = Math.hypot(cell.row - centerRow, cell.col - centerCol);
+                    return edge === tEdge && Math.abs(dist - tDist) < 1e-9;
+                });
+            } else {
+                pool = actives;
+            }
         }
-        return best[Math.floor(Math.random() * best.length)];
+        return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    function createGrid(size, shapeType, keepMask = false) {
+    function createGrid(size, shapeType, keepMask = false, avoid = null) {
         gridSize = size;
         if (!keepMask) activeMask = generateMask(size, shapeType);
         setBounds();
@@ -1038,7 +1200,7 @@
                 gridContainer.appendChild(cell);
             }
         }
-        objectPos = pickStartCell(size, activeMask);
+        objectPos = pickStartCell(size, activeMask, avoid);
         updateObjectVisual(true);
     }
 
@@ -1139,12 +1301,24 @@
         density = parseInt(densityRange.value) || 70;
         currentGameSettings = { size, shape, moves: totalMoves, speed, orient, object: currentObject, showDuringGame: showObjectDuringGame, rings, density };
 
-        createGrid(size, shape);
+        let avoid = null;
+        try {
+            const last = JSON.parse(localStorage.getItem('lastStartCell') || 'null');
+            if (last && typeof last.row === 'number' && typeof last.col === 'number') {
+                avoid = { row: last.row, col: last.col };
+            }
+        } catch (e) {}
+
+        createGrid(size, shape, false, avoid);
+        try {
+            localStorage.setItem('lastStartCell', JSON.stringify({ size, shape, row: objectPos.row, col: objectPos.col }));
+        } catch (e) {}
+
         currentMoves = 0;
         isPlaying = true;
         updateObjectVisual(true);
 
-        if (gridContainer.querySelectorAll('.cell').length === 0) createGrid(size, shape);
+        if (gridContainer.querySelectorAll('.cell').length === 0) createGrid(size, shape, false, avoid);
 
         startBtn.disabled = true;
         startBtn.style.display = 'none';
@@ -1169,6 +1343,7 @@
                 const dir = avail[Math.floor(Math.random() * avail.length)];
                 const text = orient === 'directions' ? dirNames[dir] : compassNames[dir];
                 speak(text);
+                showCommandArrow(dir);
                 moveObject(dir);
                 currentMoves++;
                 if (currentMoves === 1 && !showObjectDuringGame) updateObjectVisual();
@@ -1182,6 +1357,7 @@
         clearTimeout(gameStartTimeout);
         gameInterval = null;
         isPlaying = false;
+        hideArrows();
         startBtn.disabled = false;
         startBtn.style.display = 'inline-block';
         stopBtn.style.display = 'none';
@@ -1413,6 +1589,15 @@
     function openResults() { renderStats(); resultsOverlay.classList.add('open'); }
     function closeResults() { resultsOverlay.classList.remove('open'); }
 
+    exitBtn.addEventListener('click', () => {
+        window.close();
+        setTimeout(() => {
+            if (!document.hidden) {
+                statusDiv.textContent = 'Если приложение не закрылось, используйте системную кнопку «Домой» или смахните приложение.';
+            }
+        }, 400);
+    });
+
     applyCellSize();
     loadSettings();
     density = parseInt(densityRange.value) || 70;
@@ -1502,6 +1687,7 @@
         resetPreview();
         saveSettings();
     });
+    showArrowsCheck.addEventListener('change', saveSettings);
     cellSizeRange.addEventListener('input', (e) => {
         cellSize = parseInt(e.target.value);
         applyCellSize();
