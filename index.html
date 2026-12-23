@@ -561,9 +561,18 @@
                 background: var(--bg-container);
             }
             .top-actions {
-                top: 4px;
-                right: 6px;
-                gap: 4px;
+                position: static;
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 6px;
+                width: 100%;
+                margin: 0 0 4px 0;
+                padding: 0;
+                z-index: auto;
+            }
+            .top-actions #installBtn {
+                margin-right: auto;
             }
             .top-btn {
                 padding: 4px 7px;
@@ -573,8 +582,8 @@
                 flex: 0 0 auto;
                 font-size: 15px;
                 line-height: 1.2;
-                margin: 2px 0 6px;
-                padding: 0 115px;
+                margin: 0 0 6px;
+                padding: 0 2px;
             }
             .description {
                 display: none;
@@ -1557,10 +1566,8 @@
     function openResults() { renderStats(); resultsOverlay.classList.add('open'); }
     function closeResults() { resultsOverlay.classList.remove('open'); }
 
-    // Умное поведение верхних кнопок в зависимости от окружения
     function setupEnvironmentButtons() {
         if (isAndroidWebView || isMessenger) {
-            // Внутри мессенджера/WebView: выход делает сам мессенджер, кнопку скрываем
             exitBtn.classList.add('hidden');
             if (/Android/i.test(ua)) {
                 openBrowserBtn.classList.remove('hidden');
