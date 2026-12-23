@@ -828,16 +828,19 @@
 
             <h3>Ход игры</h3>
             <ol>
-                <li>Нажмите <b>«Начать упражнение»</b>.</li>
+                <li>Нажмите <b>«Начать упражнение»</b> (на компьютере — клавиша <b>Пробел</b>).</li>
                 <li>Объект появится на поле, затем исчезнет после первой команды.</li>
                 <li>Слушайте голосовые команды («вверх», «вниз», «влево», «вправо» или стороны света) и мысленно перемещайте объект.</li>
                 <li>После окончания игры кликните по клетке, где, по вашему мнению, остановился объект.</li>
                 <li>Если угадали — увидите поздравление и праздничные эффекты. Если нет — зелёным будет показано реальное положение объекта.</li>
             </ol>
+            <p>Повторить партию с теми же настройками на компьютере — клавиша <b>R</b>.</p>
 
             <h3>Настройки</h3>
             <p>Кнопка <b>«⚙ Настройки»</b> открывает параметры: размер и форма поля, доля активных клеток для сгенерированного поля, количество ходов, скорость, ориентирование, объект, показ объекта во время игры, показ неактивных клеток, кольца вокруг поля, размер клеток, цветовая тема.</p>
-            <p>После изменения настроек нажмите <b>«Сохранить настройки»</b> — окно закроется, параметры запомнятся в браузере.</p>
+            <p>После изменения настроек нажмите <b>«Сохранить настройки»</b> (на компьютере также работает <b>Enter</b>) — окно закроется, параметры запомнятся в браузере.</p>
+            <p>На компьютере некоторые параметры меняются горячими клавишами: <b>↑ / ↓</b> — скорость, <b>+ / −</b> — размер клеток. <b>Esc</b> закрывает любое открытое окно, <b>H</b> открывает и закрывает «Помощь».</p>
+            <p style="font-size:12px; opacity:0.8;">На смартфоне горячие клавиши не используются — там удобнее касания.</p>
 
             <h3>Звуковые команды</h3>
             <p>Озвучка работает через встроенный синтезатор речи браузера. Если команды не слышны, проверьте громкость мультимедиа на устройстве и наличие русского голоса в браузере.</p>
@@ -1566,6 +1569,38 @@
     function openResults() { renderStats(); resultsOverlay.classList.add('open'); }
     function closeResults() { resultsOverlay.classList.remove('open'); }
 
+    function changeSpeed(delta) {
+        const opts = [...speedSelect.options];
+        let idx = opts.findIndex(o => o.value === speedSelect.value);
+        if (idx === -1) idx = 0;
+        const newIdx = Math.max(0, Math.min(opts.length - 1, idx + delta));
+        if (newIdx === idx) return;
+        speedSelect.value = opts[newIdx].value;
+        saveSettings();
+        if (!isPlaying) {
+            const label = opts[newIdx].textContent.replace(/^\d\)\s*/, '');
+            statusDiv.textContent = `Скорость: ${label} слов/мин`;
+        }
+    }
+
+    function changeCellSize(delta) {
+        let newSize = cellSize + delta;
+        newSize = Math.max(40, Math.min(100, newSize));
+        if (newSize === cellSize) return;
+        cellSize = newSize;
+        cellSizeRange.value = cellSize;
+        applyCellSize();
+        saveSettings();
+        if (!isPlaying) {
+            statusDiv.textContent = `Размер клеток: ${cellSize}px`;
+        }
+    }
+
+    function toggleHelp() {
+        if (helpOverlay.classList.contains('open')) closeHelp();
+        else openHelp();
+    }
+
     function setupEnvironmentButtons() {
         if (isAndroidWebView || isMessenger) {
             exitBtn.classList.add('hidden');
@@ -1664,10 +1699,72 @@
     });
 
     document.addEventListener('keydown', (e) => {
+        const settingsOpen = settingsOverlay.classList.contains('open');
+        const helpOpen = helpOverlay.classList.contains('open');
+        const resultsOpen = resultsOverlay.classList.contains('open');
+        const anyModal = settingsOpen || helpOpen || resultsOpen;
+
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        const isField = tag === 'input' || tag === 'select' || tag === 'textarea';
+        const isButton = tag === 'button';
+
         if (e.key === 'Escape') {
-            if (settingsOverlay.classList.contains('open')) closeSettings();
-            if (helpOverlay.classList.contains('open')) closeHelp();
-            if (resultsOverlay.classList.contains('open')) closeResults();
+            if (settingsOpen) closeSettings();
+            if (helpOpen) closeHelp();
+            if (resultsOpen) closeResults();
+            return;
+        }
+
+        if (anyModal) {
+            if (e.key === 'Enter' && settingsOpen && !isField && !isButton) {
+                e.preventDefault();
+                saveSettingsBtn.click();
+            }
+            return;
+        }
+
+        if (isField) return;
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+        if (e.code === 'Space') {
+            e.preventDefault();
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+            if (isPlaying) stopGame(false, true);
+            else startGame();
+            return;
+        }
+
+        if (e.code === 'ArrowUp') {
+            e.preventDefault();
+            changeSpeed(1);
+            return;
+        }
+        if (e.code === 'ArrowDown') {
+            e.preventDefault();
+            changeSpeed(-1);
+            return;
+        }
+
+        if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') {
+            e.preventDefault();
+            changeCellSize(5);
+            return;
+        }
+        if (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract') {
+            e.preventDefault();
+            changeCellSize(-5);
+            return;
+        }
+
+        if (e.code === 'KeyR') {
+            e.preventDefault();
+            if (!isPlaying) startGame();
+            return;
+        }
+        if (e.code === 'KeyH') {
+            e.preventDefault();
+            toggleHelp();
+            return;
         }
     });
 
