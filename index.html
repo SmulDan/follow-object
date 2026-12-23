@@ -170,35 +170,18 @@
         .grid-scroll {
             flex: 1 1 auto;
             min-width: 0;
+            width: 100%;
             max-height: 70vh;
             overflow: auto;
             display: flex;
-            justify-content: center;
-            align-items: center;
+            justify-content: flex-start;
+            align-items: flex-start;
         }
         .grid-container {
             display: grid;
             gap: 8px;
             justify-content: center;
-        }
-        .side-arrow {
-            flex: 0 0 auto;
-            width: 64px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 52px;
-            font-weight: bold;
-            color: var(--status-color);
-            opacity: 0;
-            transform: scale(0.8);
-            transition: opacity 0.15s, transform 0.15s;
-            user-select: none;
-            pointer-events: none;
-        }
-        .side-arrow.show {
-            opacity: 1;
-            transform: scale(1.1);
+            margin: auto; /* безопасное центрирование: при переполнении не режет левый/верхний край */
         }
         .grid-placeholder {
             font-size: 15px;
@@ -209,6 +192,7 @@
             border: 2px dashed var(--cell-border);
             border-radius: 14px;
             max-width: 420px;
+            margin: auto;
         }
         .cell {
             width: var(--cell-size);
@@ -594,22 +578,17 @@
                 max-height: none;
                 overflow: hidden;
                 display: flex;
-                align-items: stretch;
             }
             .grid-scroll {
                 max-height: none;
                 height: 100%;
+                width: 100%;
                 overflow: auto;
                 display: flex;
-                align-items: center;
-                justify-content: center;
             }
             .grid-container {
                 gap: 6px;
-            }
-            .side-arrow {
-                width: 34px;
-                font-size: 28px;
+                margin: auto;
             }
             .controls {
                 flex: 0 0 auto;
@@ -688,11 +667,9 @@
     </div>
 
     <div class="grid-wrapper" id="gridWrapper">
-        <div class="side-arrow" id="arrowLeft" aria-hidden="true"></div>
         <div class="grid-scroll" id="gridScroll">
             <div id="grid" class="grid-container"></div>
         </div>
-        <div class="side-arrow" id="arrowRight" aria-hidden="true"></div>
     </div>
 
     <div class="controls" id="controlsPanel">
@@ -768,11 +745,6 @@
                 <span style="font-size:11px; opacity:0.7;">Как называются команды</span>
             </div>
             <div class="setting-item">
-                <label>Субтитры</label>
-                <input type="checkbox" id="subtitlesCheck">
-                <span style="font-size:12px;">(Дублировать голос текстом)</span>
-            </div>
-            <div class="setting-item">
                 <label>Объект</label>
                 <select id="objectSelect">
                     <option value="🐱">🐱 Котик</option>
@@ -792,11 +764,6 @@
                 <label>Показывать неактивные клетки</label>
                 <input type="checkbox" id="showInactiveCheck" checked>
                 <span style="font-size:12px;">(Бледные клетки для ориентации)</span>
-            </div>
-            <div class="setting-item">
-                <label>Показывать стрелки команд</label>
-                <input type="checkbox" id="showArrowsCheck" checked>
-                <span style="font-size:12px;">(Дублировать направление стрелками по бокам поля)</span>
             </div>
             <div class="setting-item">
                 <label>Колец вокруг поля</label>
@@ -842,17 +809,16 @@
                 <li>Нажмите <b>«Начать упражнение»</b>.</li>
                 <li>Объект появится на поле, затем исчезнет после первой команды.</li>
                 <li>Слушайте голосовые команды («вверх», «вниз», «влево», «вправо» или стороны света) и мысленно перемещайте объект.</li>
-                <li>По бокам поля стрелками дублируется направление текущей команды (можно отключить в настройках).</li>
                 <li>После окончания игры кликните по клетке, где, по вашему мнению, остановился объект.</li>
                 <li>Если угадали — увидите поздравление и праздничные эффекты. Если нет — зелёным будет показано реальное положение объекта.</li>
             </ol>
 
             <h3>Настройки</h3>
-            <p>Кнопка <b>«⚙ Настройки»</b> открывает параметры: размер и форма поля, доля активных клеток для сгенерированного поля, количество ходов, скорость, ориентирование, объект, показ объекта во время игры, показ неактивных клеток, показ стрелок команд, кольца вокруг поля, размер клеток, цветовая тема.</p>
+            <p>Кнопка <b>«⚙ Настройки»</b> открывает параметры: размер и форма поля, доля активных клеток для сгенерированного поля, количество ходов, скорость, ориентирование, объект, показ объекта во время игры, показ неактивных клеток, кольца вокруг поля, размер клеток, цветовая тема.</p>
             <p>После изменения настроек нажмите <b>«Сохранить настройки»</b> — окно закроется, параметры запомнятся в браузере.</p>
 
-            <h3>Если не слышно голоса</h3>
-            <p>Озвучка работает через встроенный синтезатор речи браузера. На некоторых устройствах русского голоса может не быть. В этом случае включите <b>«Субтитры»</b> в настройках — команды будут дублироваться текстом в строке статуса.</p>
+            <h3>Звуковые команды</h3>
+            <p>Озвучка работает через встроенный синтезатор речи браузера. Если команды не слышны, проверьте громкость мультимедиа на устройстве и наличие русского голоса в браузере.</p>
 
             <h3>Статистика</h3>
             <p>Кнопка <b>«📊 Результаты»</b> открывает статистику: локальную (до перезагрузки страницы) и общую (сохраняется в браузере). Можно указать имя игрока. Данные не покидают ваше устройство.</p>
@@ -893,8 +859,6 @@
     const gridContainer = document.getElementById('grid');
     const gridWrapper = document.getElementById('gridWrapper');
     const gridScroll = document.getElementById('gridScroll');
-    const arrowLeft = document.getElementById('arrowLeft');
-    const arrowRight = document.getElementById('arrowRight');
     const exitBtn = document.getElementById('exitBtn');
     const startBtn = document.getElementById('startBtn');
     const stopBtn = document.getElementById('stopBtn');
@@ -917,11 +881,9 @@
     const movesSelect = document.getElementById('movesSelect');
     const speedSelect = document.getElementById('speedSelect');
     const orientSelect = document.getElementById('orientSelect');
-    const subtitlesCheck = document.getElementById('subtitlesCheck');
     const objectSelect = document.getElementById('objectSelect');
     const showObjectCheck = document.getElementById('showObjectCheck');
     const showInactiveCheck = document.getElementById('showInactiveCheck');
-    const showArrowsCheck = document.getElementById('showArrowsCheck');
     const ringsSelect = document.getElementById('ringsSelect');
     const cellSizeRange = document.getElementById('cellSizeRange');
     const cellSizeValue = document.getElementById('cellSizeValue');
@@ -943,7 +905,6 @@
     let isGuessing = false;
     let gameInterval = null;
     let gameStartTimeout = null;
-    let arrowTimeout = null;
     let currentObject = '🐱';
     let showObjectDuringGame = false;
     let showInactive = true;
@@ -959,7 +920,6 @@
 
     const dirNames = { up: 'вверх', down: 'вниз', left: 'влево', right: 'вправо' };
     const compassNames = { up: 'Север', down: 'Юг', left: 'Запад', right: 'Восток' };
-    const arrowSymbols = { up: '↑', down: '↓', left: '←', right: '→' };
 
     const synth = window.speechSynthesis;
     function speak(text) {
@@ -968,28 +928,6 @@
         utter.lang = 'ru-RU';
         utter.rate = 1.0;
         synth.speak(utter);
-        if (subtitlesCheck.checked) statusDiv.textContent = `Команда: ${text}`;
-    }
-
-    function showCommandArrow(dir) {
-        if (!showArrowsCheck.checked) return;
-        const sym = arrowSymbols[dir];
-        if (!sym) return;
-        arrowLeft.textContent = sym;
-        arrowRight.textContent = sym;
-        arrowLeft.classList.add('show');
-        arrowRight.classList.add('show');
-        clearTimeout(arrowTimeout);
-        arrowTimeout = setTimeout(() => {
-            arrowLeft.classList.remove('show');
-            arrowRight.classList.remove('show');
-        }, 700);
-    }
-
-    function hideArrows() {
-        clearTimeout(arrowTimeout);
-        arrowLeft.classList.remove('show');
-        arrowRight.classList.remove('show');
     }
 
     function applyCellSize() {
@@ -1002,16 +940,32 @@
         if (theme !== 'light') document.body.classList.add('theme-' + theme);
     }
 
+    function isMobile() {
+        return window.matchMedia('(max-width: 768px)').matches;
+    }
+
     function fitCellSizeToWrapper() {
-        const wrapperWidth = (gridScroll.clientWidth || 800);
+        const wrapperWidth = (gridScroll.clientWidth || gridWrapper.clientWidth || 800);
         const cols = gridSize + 2 * rings;
-        const gap = 8;
-        const available = wrapperWidth - 40;
+        const gap = isMobile() ? 6 : 8;
+        const padding = isMobile() ? 8 : 40;
+        const available = wrapperWidth - padding;
         let newSize = Math.floor((available - gap * (cols - 1)) / cols);
         newSize = Math.max(20, Math.min(100, newSize));
         cellSize = newSize;
         cellSizeRange.value = cellSize;
         applyCellSize();
+    }
+
+    function ensureGridFitsMobile() {
+        if (!isMobile()) return;
+        const cols = gridSize + 2 * rings;
+        const gap = 6;
+        const available = (gridScroll.clientWidth || window.innerWidth) - 8;
+        const needed = cols * cellSize + gap * (cols - 1);
+        if (needed > available) {
+            fitCellSizeToWrapper();
+        }
     }
 
     function saveSettings() {
@@ -1022,11 +976,9 @@
             moves: movesSelect.value,
             speed: speedSelect.value,
             orient: orientSelect.value,
-            subtitles: subtitlesCheck.checked,
             object: objectSelect.value,
             showObject: showObjectCheck.checked,
             showInactive: showInactiveCheck.checked,
-            showArrows: showArrowsCheck.checked,
             rings: ringsSelect.value,
             cellSize: cellSizeRange.value,
             theme: themeSelect.value
@@ -1044,11 +996,9 @@
         if (s.moves && [...movesSelect.options].some(o => o.value === String(s.moves))) movesSelect.value = s.moves;
         if (s.speed) speedSelect.value = s.speed;
         if (s.orient) orientSelect.value = s.orient;
-        if (typeof s.subtitles === 'boolean') subtitlesCheck.checked = s.subtitles;
         if (s.object) objectSelect.value = s.object;
         if (typeof s.showObject === 'boolean') showObjectCheck.checked = s.showObject;
         if (typeof s.showInactive === 'boolean') showInactiveCheck.checked = s.showInactive;
-        if (typeof s.showArrows === 'boolean') showArrowsCheck.checked = s.showArrows;
         if (s.rings !== undefined) ringsSelect.value = s.rings;
         if (s.cellSize) { cellSizeRange.value = s.cellSize; cellSize = parseInt(s.cellSize) || 45; applyCellSize(); }
         if (s.theme) { themeSelect.value = s.theme; applyTheme(s.theme); }
@@ -1064,11 +1014,9 @@
         movesSelect.value = '5';
         speedSelect.value = '15-20';
         orientSelect.value = 'directions';
-        subtitlesCheck.checked = false;
         objectSelect.value = '🐱';
         showObjectCheck.checked = false;
         showInactiveCheck.checked = true;
-        showArrowsCheck.checked = true;
         ringsSelect.value = '0';
         cellSizeRange.value = '45';
         cellSize = 45;
@@ -1184,6 +1132,7 @@
         gridSize = size;
         if (!keepMask) activeMask = generateMask(size, shapeType);
         setBounds();
+        ensureGridFitsMobile();
         gridContainer.style.gridTemplateColumns = `repeat(${size}, var(--cell-size))`;
         gridContainer.innerHTML = '';
         for (let r = 0; r < size; r++) {
@@ -1238,6 +1187,7 @@
 
     function renderExtendedGrid(showObject = true) {
         const extCols = gridSize + 2 * rings;
+        ensureGridFitsMobile();
         gridContainer.style.gridTemplateColumns = `repeat(${extCols}, var(--cell-size))`;
         gridContainer.innerHTML = '';
         for (let r = minRow; r <= maxRow; r++) {
@@ -1342,11 +1292,10 @@
                 const dir = avail[Math.floor(Math.random() * avail.length)];
                 const text = orient === 'directions' ? dirNames[dir] : compassNames[dir];
                 speak(text);
-                showCommandArrow(dir);
                 moveObject(dir);
                 currentMoves++;
                 if (currentMoves === 1 && !showObjectDuringGame) updateObjectVisual();
-                if (!subtitlesCheck.checked) statusDiv.textContent = `Ход ${currentMoves} из ${totalMoves}`;
+                statusDiv.textContent = `Ход ${currentMoves} из ${totalMoves}`;
             }, delay);
         }, 1500);
     }
@@ -1356,7 +1305,6 @@
         clearTimeout(gameStartTimeout);
         gameInterval = null;
         isPlaying = false;
-        hideArrows();
         startBtn.disabled = false;
         startBtn.style.display = 'inline-block';
         stopBtn.style.display = 'none';
@@ -1670,7 +1618,6 @@
     movesSelect.addEventListener('change', saveSettings);
     speedSelect.addEventListener('change', saveSettings);
     orientSelect.addEventListener('change', saveSettings);
-    subtitlesCheck.addEventListener('change', saveSettings);
     objectSelect.addEventListener('change', (e) => {
         currentObject = e.target.value;
         if (!isPlaying && !isGuessing) updateObjectVisual();
@@ -1686,7 +1633,6 @@
         resetPreview();
         saveSettings();
     });
-    showArrowsCheck.addEventListener('change', saveSettings);
     cellSizeRange.addEventListener('input', (e) => {
         cellSize = parseInt(e.target.value);
         applyCellSize();
@@ -1718,6 +1664,10 @@
             localStorage.removeItem('gameGlobalStats');
             if (activeTab === 'global') renderStats();
         }
+    });
+
+    window.addEventListener('resize', () => {
+        if (!isPlaying && !isGuessing) resetPreview();
     });
 
     if ('serviceWorker' in navigator) {
