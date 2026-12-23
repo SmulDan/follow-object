@@ -294,6 +294,21 @@
             color: var(--text-main);
             border: 1px solid var(--cell-border);
         }
+        .btn-link {
+            display: inline-block;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.1s;
+            white-space: nowrap;
+        }
+        .btn-link:hover { transform: scale(1.05); }
+        .btn-link.hidden { display: none; }
         .status { text-align: center; margin: 10px 0; font-weight: bold; color: var(--status-color); min-height: 24px; }
         .result-text { text-align: center; font-size: 13px; color: var(--text-main); opacity: 0.8; margin-top: 5px; min-height: 20px; }
 
@@ -645,6 +660,7 @@
                 text-overflow: ellipsis;
             }
             .small-btn { padding: 7px 10px; font-size: 12px; }
+            .btn-link { padding: 7px 12px; font-size: 12px; }
             .status {
                 margin: 6px 0 0;
                 font-size: 12px;
@@ -851,6 +867,12 @@
             <h3>Установка и работа в мессенджерах</h3>
             <p>Игра сразу работает внутри Telegram, WhatsApp и других мессенджеров — устанавливать ничего не обязательно. Если хотите иконку на главном экране: на Android нажмите <b>«🌐 В браузере»</b> (или откройте ссылку в Chrome), затем <b>«📲 Установить»</b>. На iPhone откройте ссылку в Safari → «Поделиться» → «На экран „Домой“».</p>
 
+            <h3>Обратная связь</h3>
+            <p>Если хотите предложить улучшение, сообщить об ошибке или поделиться впечатлением — нажмите кнопку ниже.</p>
+            <div style="text-align:center; margin: 10px 0;">
+                <a id="feedbackLinkHelp" class="btn-link small-btn" target="_blank" rel="noopener">✍️ Оставить отзыв</a>
+            </div>
+
             <div class="note">
                 Совет: для начинающих полезно включить «Показывать объект во время игры» и «Показывать неактивные клетки» — так проще освоиться. Постепенно усложняйте: увеличивайте количество ходов, скорость, размер поля, включайте кольца вокруг поля и сгенерированную форму.
             </div>
@@ -875,12 +897,17 @@
         <div style="text-align:center;">
             <button id="clearStatsBtn" class="stats-clear-btn">Очистить общую статистику</button>
         </div>
+        <div style="text-align:center; margin-top:10px;">
+            <a id="feedbackLinkResults" class="btn-link small-btn" target="_blank" rel="noopener">✍️ Оставить отзыв</a>
+        </div>
     </div>
 </div>
 
 <div id="celebrationLayer" class="celebration-layer"></div>
 
 <script>
+    const FEEDBACK_URL = ''; // Вставьте сюда ссылку на Google Форму, например: 'https://forms.gle/xxxxxxxxxxxx'
+
     const gridContainer = document.getElementById('grid');
     const gridWrapper = document.getElementById('gridWrapper');
     const gridScroll = document.getElementById('gridScroll');
@@ -1601,6 +1628,23 @@
         else openHelp();
     }
 
+    function setupFeedbackLinks() {
+        const links = [
+            document.getElementById('feedbackLinkHelp'),
+            document.getElementById('feedbackLinkResults')
+        ];
+        const hasUrl = FEEDBACK_URL && !FEEDBACK_URL.includes('ВАША_ССЫЛКА') && FEEDBACK_URL.startsWith('http');
+        links.forEach(l => {
+            if (!l) return;
+            if (hasUrl) {
+                l.href = FEEDBACK_URL;
+                l.classList.remove('hidden');
+            } else {
+                l.classList.add('hidden');
+            }
+        });
+    }
+
     function setupEnvironmentButtons() {
         if (isAndroidWebView || isMessenger) {
             exitBtn.classList.add('hidden');
@@ -1657,6 +1701,7 @@
     });
 
     setupEnvironmentButtons();
+    setupFeedbackLinks();
 
     applyCellSize();
     loadSettings();
