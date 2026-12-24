@@ -664,9 +664,6 @@
                 z-index: 2;
                 width: 100%;
             }
-            #feedbackLinkMain {
-                display: none;
-            }
             .btn-row {
                 display: flex;
                 flex-wrap: wrap;
@@ -691,6 +688,13 @@
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
+            }
+            .btn-row .btn-link {
+                flex: 1 1 100%;
+                text-align: center;
+                padding: 8px 12px;
+                font-size: 12px;
+                border-radius: 8px;
             }
             .small-btn { padding: 7px 10px; font-size: 12px; }
             .btn-link { padding: 7px 12px; font-size: 12px; }
@@ -958,7 +962,7 @@
             </div>
             <div class="feedback-field">
                 <label>Заметили ошибку или странность?</label>
-                <textarea id="feedbackText2" rows="2" placeholder="Если есть что описать"></textarea>
+                <textarea id="feedbackText2" rows="2" placeholder="Если есть, что описать"></textarea>
             </div>
             <div class="feedback-field">
                 <label>Имя или контакт (необязательно)</label>
@@ -983,7 +987,7 @@
     const FEEDBACK_ENDPOINT = 'https://formspree.io/f/mjyrjbor';
 
     // Необязательно: ссылка на Google Форму для подробного отзыва (можно оставить пустой)
-    const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSftTCDNrml_Wetnhxk_ASDFDfV5J8Jn3ioR8QLbUxDn24_yRw/viewform';
+    const GOOGLE_FORM_URL = '';
 
     const gridContainer = document.getElementById('grid');
     const gridWrapper = document.getElementById('gridWrapper');
@@ -1744,6 +1748,8 @@
     }
 
     function openFeedback() {
+        closeHelp();
+        closeResults();
         if (isPlaying) stopGame(false, true);
         feedbackRating = 0;
         document.querySelectorAll('#starRating .star').forEach(s => s.classList.remove('active'));
