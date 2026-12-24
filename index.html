@@ -310,6 +310,7 @@
             transition: transform 0.1s;
             white-space: nowrap;
             border: none;
+            font-family: inherit;
         }
         .btn-link:hover { transform: scale(1.05); }
         .btn-link.hidden { display: none; }
@@ -553,6 +554,31 @@
             font-size: 13px;
         }
 
+        .feedback-form { display: flex; flex-direction: column; gap: 12px; }
+        .feedback-field { display: flex; flex-direction: column; gap: 4px; }
+        .feedback-field label { font-weight: bold; font-size: 13px; color: var(--text-main); }
+        .feedback-field textarea, .feedback-field input {
+            width: 100%;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--cell-border);
+            background: var(--cell-bg);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 13px;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+        .star-rating { display: flex; gap: 4px; font-size: 28px; cursor: pointer; user-select: none; }
+        .star { color: var(--cell-border); transition: color 0.15s; }
+        .star.active { color: #fb8c00; }
+        .feedback-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+        .feedback-status { font-size: 13px; min-height: 18px; color: var(--status-color); }
+        .feedback-status.error { color: #e53935; }
+        .feedback-alt { font-size: 12px; text-align: center; margin-top: 6px; }
+        .feedback-alt a { color: var(--status-color); text-decoration: underline; }
+        .feedback-alt.hidden { display: none; }
+
         @media (max-width: 768px) {
             html, body {
                 height: 100%;
@@ -724,7 +750,7 @@
             <button id="settingsToggleBtn" class="ghost-btn">⚙ Настройки</button>
             <button id="helpToggleBtn" class="ghost-btn">? Помощь</button>
             <button id="resultsToggleBtn" class="ghost-btn">📊 Результаты</button>
-            <a id="feedbackLinkMain" class="btn-link hidden" target="_blank" rel="noopener">✍️ Оставить отзыв</a>
+            <button type="button" id="feedbackLinkMain" class="btn-link feedback-trigger hidden">✍️ Оставить отзыв</button>
         </div>
         <div id="status" class="status"></div>
         <div id="resultText" class="result-text"></div>
@@ -876,9 +902,9 @@
             <p>Игра сразу работает внутри Telegram, WhatsApp и других мессенджеров — устанавливать ничего не обязательно. Если хотите иконку на главном экране: на Android нажмите <b>«🌐 В браузере»</b> (или откройте ссылку в Chrome), затем <b>«📲 Установить»</b>. На iPhone откройте ссылку в Safari → «Поделиться» → «На экран „Домой“».</p>
 
             <h3>Обратная связь</h3>
-            <p>Если хотите предложить улучшение, сообщить об ошибке или поделиться впечатлением — нажмите кнопку ниже.</p>
+            <p>Если хотите предложить улучшение, сообщить об ошибке или поделиться впечатлением — нажмите кнопку ниже. Отзыв отправится прямо из игры, ничего скачивать и переходить не нужно.</p>
             <div style="text-align:center; margin: 10px 0;">
-                <a id="feedbackLinkHelp" class="btn-link small-btn" target="_blank" rel="noopener">✍️ Оставить отзыв</a>
+                <button type="button" id="feedbackLinkHelp" class="btn-link small-btn feedback-trigger hidden">✍️ Оставить отзыв</button>
             </div>
 
             <div class="note">
@@ -906,7 +932,46 @@
             <button id="clearStatsBtn" class="stats-clear-btn">Очистить общую статистику</button>
         </div>
         <div style="text-align:center; margin-top:10px;">
-            <a id="feedbackLinkResults" class="btn-link small-btn" target="_blank" rel="noopener">✍️ Оставить отзыв</a>
+            <button type="button" id="feedbackLinkResults" class="btn-link small-btn feedback-trigger hidden">✍️ Оставить отзыв</button>
+        </div>
+    </div>
+</div>
+
+<div id="feedbackOverlay" class="modal-overlay">
+    <div class="modal" style="max-width: 520px;">
+        <button class="modal-close" id="feedbackCloseBtn">✕</button>
+        <h2>Отзыв об игре</h2>
+        <div class="feedback-form">
+            <div class="feedback-field">
+                <label>Насколько удобно играть?</label>
+                <div class="star-rating" id="starRating">
+                    <span class="star" data-value="1">★</span>
+                    <span class="star" data-value="2">★</span>
+                    <span class="star" data-value="3">★</span>
+                    <span class="star" data-value="4">★</span>
+                    <span class="star" data-value="5">★</span>
+                </div>
+            </div>
+            <div class="feedback-field">
+                <label>Что понравилось / что можно улучшить?</label>
+                <textarea id="feedbackText1" rows="3" placeholder="Пара слов по желанию"></textarea>
+            </div>
+            <div class="feedback-field">
+                <label>Заметили ошибку или странность?</label>
+                <textarea id="feedbackText2" rows="2" placeholder="Если есть что описать"></textarea>
+            </div>
+            <div class="feedback-field">
+                <label>Имя или контакт (необязательно)</label>
+                <input type="text" id="feedbackName" maxlength="60" placeholder="Как к вам обращаться">
+            </div>
+            <div class="feedback-actions">
+                <button type="button" id="feedbackSendBtn" class="small-btn">Отправить</button>
+                <button type="button" id="feedbackCancelBtn" class="ghost-btn small-btn">Отмена</button>
+            </div>
+            <div id="feedbackStatus" class="feedback-status"></div>
+            <div id="feedbackAlt" class="feedback-alt hidden">
+                <a id="feedbackGoogleLink" target="_blank" rel="noopener">Открыть подробную форму в браузере</a>
+            </div>
         </div>
     </div>
 </div>
@@ -914,7 +979,11 @@
 <div id="celebrationLayer" class="celebration-layer"></div>
 
 <script>
-    const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSftTCDNrml_Wetnhxk_ASDFDfV5J8Jn3ioR8QLbUxDn24_yRw/viewform'; // Вставьте сюда ссылку на Google Форму (для заполнения, не /edit!)
+    // Вставьте сюда URL вашей формы из Formspree, например: 'https://formspree.io/f/xxxxxxxx'
+    const FEEDBACK_ENDPOINT = 'https://formspree.io/f/mjyrjbor';
+
+    // Необязательно: ссылка на Google Форму для подробного отзыва (можно оставить пустой)
+    const GOOGLE_FORM_URL = '';
 
     const gridContainer = document.getElementById('grid');
     const gridWrapper = document.getElementById('gridWrapper');
@@ -957,6 +1026,16 @@
     const resetSettingsBtn = document.getElementById('resetSettingsBtn');
     const fitSizeBtn = document.getElementById('fitSizeBtn');
     const celebrationLayer = document.getElementById('celebrationLayer');
+    const feedbackOverlay = document.getElementById('feedbackOverlay');
+    const feedbackCloseBtn = document.getElementById('feedbackCloseBtn');
+    const feedbackSendBtn = document.getElementById('feedbackSendBtn');
+    const feedbackCancelBtn = document.getElementById('feedbackCancelBtn');
+    const feedbackText1 = document.getElementById('feedbackText1');
+    const feedbackText2 = document.getElementById('feedbackText2');
+    const feedbackName = document.getElementById('feedbackName');
+    const feedbackStatus = document.getElementById('feedbackStatus');
+    const feedbackAlt = document.getElementById('feedbackAlt');
+    const feedbackGoogleLink = document.getElementById('feedbackGoogleLink');
 
     let gridSize = 3;
     let activeMask = [];
@@ -976,6 +1055,7 @@
     let minRow, maxRow, minCol, maxCol;
     let currentGameSettings = null;
     let deferredPrompt = null;
+    let feedbackRating = 0;
 
     let localStats = [];
     let playerName = localStorage.getItem('gamePlayerName') || 'Гость';
@@ -1636,22 +1716,90 @@
         else openHelp();
     }
 
-    function setupFeedbackLinks() {
-        const links = [
-            document.getElementById('feedbackLinkMain'),
-            document.getElementById('feedbackLinkHelp'),
-            document.getElementById('feedbackLinkResults')
-        ];
-        const hasUrl = FEEDBACK_URL && !FEEDBACK_URL.includes('ВАША_ССЫЛКА') && FEEDBACK_URL.startsWith('http');
-        links.forEach(l => {
-            if (!l) return;
-            if (hasUrl) {
-                l.href = FEEDBACK_URL;
-                l.classList.remove('hidden');
-            } else {
-                l.classList.add('hidden');
-            }
+    function setupFeedbackUI() {
+        const triggers = document.querySelectorAll('.feedback-trigger');
+        const hasEndpoint = !!(FEEDBACK_ENDPOINT && FEEDBACK_ENDPOINT.startsWith('https://'));
+        const hasGoogle = !!(GOOGLE_FORM_URL && GOOGLE_FORM_URL.startsWith('https://'));
+        const show = hasEndpoint || hasGoogle;
+
+        triggers.forEach(el => {
+            if (show) el.classList.remove('hidden');
+            else el.classList.add('hidden');
         });
+
+        if (hasEndpoint && hasGoogle) {
+            feedbackAlt.classList.remove('hidden');
+            feedbackGoogleLink.href = GOOGLE_FORM_URL;
+        } else {
+            feedbackAlt.classList.add('hidden');
+        }
+
+        triggers.forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (hasEndpoint) openFeedback();
+                else if (hasGoogle) window.open(GOOGLE_FORM_URL, '_blank', 'noopener');
+            });
+        });
+    }
+
+    function openFeedback() {
+        if (isPlaying) stopGame(false, true);
+        feedbackRating = 0;
+        document.querySelectorAll('#starRating .star').forEach(s => s.classList.remove('active'));
+        feedbackText1.value = '';
+        feedbackText2.value = '';
+        feedbackName.value = '';
+        feedbackStatus.textContent = '';
+        feedbackStatus.classList.remove('error');
+        feedbackOverlay.classList.add('open');
+    }
+
+    function closeFeedback() {
+        feedbackOverlay.classList.remove('open');
+    }
+
+    async function sendFeedback() {
+        const text1 = feedbackText1.value.trim();
+        const text2 = feedbackText2.value.trim();
+        const name = feedbackName.value.trim();
+
+        if (!feedbackRating && !text1 && !text2) {
+            feedbackStatus.textContent = 'Выберите оценку или напишите пару слов.';
+            feedbackStatus.classList.add('error');
+            return;
+        }
+        feedbackStatus.classList.remove('error');
+        feedbackStatus.textContent = 'Отправка…';
+        feedbackSendBtn.disabled = true;
+
+        const payload = {
+            _subject: 'Отзыв об игре «Следи за объектом»',
+            rating: feedbackRating || 'не указана',
+            liked: text1 || '—',
+            errors: text2 || '—',
+            name: name || 'аноним',
+            page: location.href
+        };
+
+        try {
+            const resp = await fetch(FEEDBACK_ENDPOINT, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            feedbackStatus.textContent = 'Спасибо! Отзыв отправлен.';
+            setTimeout(() => closeFeedback(), 1200);
+        } catch (err) {
+            feedbackStatus.textContent = 'Не удалось отправить. Попробуйте ещё раз.';
+            feedbackStatus.classList.add('error');
+        } finally {
+            feedbackSendBtn.disabled = false;
+        }
     }
 
     function setupEnvironmentButtons() {
@@ -1710,7 +1858,23 @@
     });
 
     setupEnvironmentButtons();
-    setupFeedbackLinks();
+    setupFeedbackUI();
+
+    document.querySelectorAll('#starRating .star').forEach(star => {
+        star.addEventListener('click', () => {
+            feedbackRating = parseInt(star.dataset.value, 10);
+            document.querySelectorAll('#starRating .star').forEach(s => {
+                s.classList.toggle('active', parseInt(s.dataset.value, 10) <= feedbackRating);
+            });
+        });
+    });
+
+    feedbackSendBtn.addEventListener('click', sendFeedback);
+    feedbackCancelBtn.addEventListener('click', closeFeedback);
+    feedbackCloseBtn.addEventListener('click', closeFeedback);
+    feedbackOverlay.addEventListener('click', (e) => {
+        if (e.target === feedbackOverlay) closeFeedback();
+    });
 
     applyCellSize();
     loadSettings();
@@ -1756,7 +1920,8 @@
         const settingsOpen = settingsOverlay.classList.contains('open');
         const helpOpen = helpOverlay.classList.contains('open');
         const resultsOpen = resultsOverlay.classList.contains('open');
-        const anyModal = settingsOpen || helpOpen || resultsOpen;
+        const feedbackOpen = feedbackOverlay.classList.contains('open');
+        const anyModal = settingsOpen || helpOpen || resultsOpen || feedbackOpen;
 
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
         const isField = tag === 'input' || tag === 'select' || tag === 'textarea';
@@ -1766,6 +1931,7 @@
             if (settingsOpen) closeSettings();
             if (helpOpen) closeHelp();
             if (resultsOpen) closeResults();
+            if (feedbackOpen) closeFeedback();
             return;
         }
 
