@@ -13,7 +13,7 @@
             --bg-container: #f5f5f7;
             --text-main: #333;
             --cell-bg: #ffffff;
-            --cell-silhouette-bg: rgba(255, 255, 255, 0.68);
+            --cell-silhouette-bg: rgba(255, 255, 255, 0.62);
             --cell-border: #ddd;
             --cell-inactive-bg: #f2f2f2;
             --cell-inactive-border: #d5d5d5;
@@ -40,7 +40,7 @@
             --bg-container: #0f0f1a;
             --text-main: #e0e0e0;
             --cell-bg: #1e1e2f;
-            --cell-silhouette-bg: rgba(30, 30, 47, 0.68);
+            --cell-silhouette-bg: rgba(30, 30, 47, 0.62);
             --cell-border: #3a3a5c;
             --cell-inactive-bg: #161622;
             --cell-inactive-border: #2a2a40;
@@ -66,7 +66,7 @@
             --bg-container: #fffafc;
             --text-main: #4a3a4a;
             --cell-bg: #ffffff;
-            --cell-silhouette-bg: rgba(255, 255, 255, 0.68);
+            --cell-silhouette-bg: rgba(255, 255, 255, 0.62);
             --cell-border: #f0d6e0;
             --cell-inactive-bg: #f8f2f5;
             --cell-inactive-border: #e8d8e0;
@@ -92,7 +92,7 @@
             --bg-container: #000000;
             --text-main: #ffffff;
             --cell-bg: #111111;
-            --cell-silhouette-bg: rgba(17, 17, 17, 0.68);
+            --cell-silhouette-bg: rgba(17, 17, 17, 0.62);
             --cell-border: #444444;
             --cell-inactive-bg: #080808;
             --cell-inactive-border: #222222;
@@ -201,8 +201,8 @@
             height: 100%;
             pointer-events: none;
             z-index: 0;
-            color: var(--status-color);
-            opacity: 0.24;
+            color: var(--silhouette-color, var(--status-color));
+            opacity: 0.32;
         }
         .grid-placeholder {
             font-size: 15px;
@@ -218,9 +218,9 @@
         .cell {
             width: var(--cell-size);
             height: var(--cell-size);
-            background: var(--cell-bg);
+            background: var(--cell-custom-bg, var(--cell-bg));
             border-radius: 10px;
-            border: 1px solid var(--cell-border);
+            border: 1px solid var(--cell-custom-border, var(--cell-border));
             display: flex;
             justify-content: center;
             align-items: center;
@@ -233,6 +233,7 @@
         }
         .cell.silhouette-bg {
             background: var(--cell-silhouette-bg);
+            border-color: var(--cell-custom-border, var(--cell-border));
         }
         .cell.inactive {
             background: var(--cell-inactive-bg);
@@ -254,18 +255,18 @@
             border-color: transparent;
         }
         .cell.visible {
-            background: var(--cell-visible-bg);
-            border: 2px solid var(--cell-visible-border);
+            background: var(--cell-visible-bg) !important;
+            border: 2px solid var(--cell-visible-border) !important;
             visibility: visible;
         }
         .cell.correct {
-            background: var(--cell-correct-bg);
-            border: 2px solid var(--cell-correct-border);
+            background: var(--cell-correct-bg) !important;
+            border: 2px solid var(--cell-correct-border) !important;
             visibility: visible;
         }
         .cell.wrong {
-            background: var(--cell-wrong-bg);
-            border: 2px solid var(--cell-wrong-border);
+            background: var(--cell-wrong-bg) !important;
+            border: 2px solid var(--cell-wrong-border) !important;
             visibility: visible;
         }
         .cell.clickable { cursor: pointer; }
@@ -867,12 +868,12 @@
             </div>
             <div class="setting-item">
                 <label>Показывать неактивные клетки</label>
-                <input type="checkbox" id="showInactiveCheck" checked>
+                <input type="checkbox" id="showInactiveCheck">
                 <span style="font-size:12px;">(Бледные клетки для ориентации)</span>
             </div>
             <div class="setting-item">
                 <label>Показывать фон-силуэт</label>
-                <input type="checkbox" id="showSilhouetteCheck" checked>
+                <input type="checkbox" id="showSilhouetteCheck">
                 <span style="font-size:12px;">(Бледная подложка у фигурных полей)</span>
             </div>
             <div class="setting-item">
@@ -1023,6 +1024,19 @@
 
     // Необязательно: ссылка на Google Форму для подробного отзыва (можно оставить пустой)
     const GOOGLE_FORM_URL = '';
+
+    const SETTINGS_VERSION = 2;
+
+    const FIELD_PALETTES = {
+        square:    { hue: 285, sat: 52, light: 87, dark: 26, accent: 285 },
+        generated: { hue: 210, sat: 58, light: 87, dark: 25, accent: 210 },
+        rocket:    { hue: 228, sat: 64, light: 86, dark: 25, accent: 228 },
+        owl:       { hue: 272, sat: 54, light: 87, dark: 26, accent: 272 },
+        tree:      { hue: 136, sat: 48, light: 85, dark: 22, accent: 136 },
+        house:     { hue: 28,  sat: 72, light: 87, dark: 24, accent: 28 },
+        diamond:   { hue: 186, sat: 58, light: 86, dark: 23, accent: 186 },
+        boat:      { hue: 200, sat: 62, light: 86, dark: 24, accent: 200 }
+    };
 
     const SILHOUETTES = {
         rocket: {
@@ -1289,7 +1303,7 @@
     let gameStartTimeout = null;
     let currentObject = '🐱';
     let showObjectDuringGame = false;
-    let showInactive = true;
+    let showInactive = false;
     let rings = 0;
     let cellSize = 45;
     let density = 70;
@@ -1334,6 +1348,34 @@
         return gridContainer.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
     }
 
+    function isDarkThemeActive() {
+        return document.body.classList.contains('theme-dark') || document.body.classList.contains('theme-contrast');
+    }
+
+    function getPalette(shape) {
+        return FIELD_PALETTES[shape] || FIELD_PALETTES.square;
+    }
+
+    function getCellCustomColors(shape, r, c) {
+        const p = getPalette(shape);
+        const dark = isDarkThemeActive();
+        const dh = ((r * 7 + c * 11) % 15) - 7;
+        const hue = (p.hue + dh + 360) % 360;
+        const sat = p.sat;
+        let light;
+        if (dark) {
+            light = Math.max(14, Math.min(42, p.dark + ((r + c) % 5 - 2) * 1.8));
+        } else {
+            light = Math.max(72, Math.min(94, p.light + ((r + c) % 5 - 2) * 1.6));
+        }
+        const borderLight = dark ? Math.min(55, light + 10) : Math.max(55, light - 16);
+        return {
+            bg: `hsl(${hue}, ${sat}%, ${light}%)`,
+            border: `hsl(${hue}, ${sat}%, ${borderLight}%)`,
+            accent: `hsl(${p.hue}, ${p.sat}%, ${dark ? 68 : 48}%)`
+        };
+    }
+
     function updateSizeOptions(preserveValue = true) {
         const shape = shapeSelect.value;
         const sil = isSilhouetteShape(shape);
@@ -1365,6 +1407,7 @@
     function applyTheme(theme) {
         document.body.classList.remove('theme-dark', 'theme-pastel', 'theme-contrast');
         if (theme !== 'light') document.body.classList.add('theme-' + theme);
+        refreshSilhouetteBg();
     }
 
     function isMobile() {
@@ -1397,6 +1440,7 @@
 
     function saveSettings() {
         const s = {
+            settingsVersion: SETTINGS_VERSION,
             size: sizeSelect.value,
             shape: shapeSelect.value,
             density: densityRange.value,
@@ -1431,16 +1475,21 @@
         if (s.orient) orientSelect.value = s.orient;
         if (s.object) objectSelect.value = s.object;
         if (typeof s.showObject === 'boolean') showObjectCheck.checked = s.showObject;
-        if (typeof s.showInactive === 'boolean') showInactiveCheck.checked = s.showInactive;
-        if (typeof s.showSilhouette === 'boolean') showSilhouetteCheck.checked = s.showSilhouette;
+        if (s.settingsVersion === SETTINGS_VERSION) {
+            if (typeof s.showInactive === 'boolean') showInactiveCheck.checked = s.showInactive;
+            if (typeof s.showSilhouette === 'boolean') showSilhouetteCheck.checked = s.showSilhouette;
+        } else {
+            showInactiveCheck.checked = false;
+            showSilhouetteCheck.checked = false;
+        }
         if (s.rings !== undefined) ringsSelect.value = s.rings;
         if (s.cellSize) {
             cellSize = parseInt(s.cellSize, 10) || 45;
             if (cellSize > 45) cellSize = 45;
+            if (cellSize < 30) cellSize = 30;
             cellSizeRange.value = cellSize;
             applyCellSize();
-        } 
-             
+        }
         if (s.theme) { themeSelect.value = s.theme; applyTheme(s.theme); }
         densityRange.disabled = (shapeSelect.value !== 'generated');
         return true;
@@ -1458,8 +1507,8 @@
         orientSelect.value = 'directions';
         objectSelect.value = '🐱';
         showObjectCheck.checked = false;
-        showInactiveCheck.checked = true;
-        showSilhouetteCheck.checked = true;
+        showInactiveCheck.checked = false;
+        showSilhouetteCheck.checked = false;
         ringsSelect.value = '0';
         cellSizeRange.value = '45';
         cellSize = 45;
@@ -1468,7 +1517,7 @@
         applyTheme('light');
         currentObject = '🐱';
         showObjectDuringGame = false;
-        showInactive = true;
+        showInactive = false;
         rings = 0;
         density = 70;
         resetPreview();
@@ -1621,12 +1670,16 @@
         const gap = isMobile() ? 6 : 8;
         const ratio = gap / cellSize;
         const vbSize = size + (size - 1) * ratio;
+        const palette = getPalette(shapeType);
+        const dark = isDarkThemeActive();
+        const accent = `hsl(${palette.hue}, ${palette.sat}%, ${dark ? 68 : 48}%)`;
         const ns = 'http://www.w3.org/2000/svg';
         const svg = document.createElementNS(ns, 'svg');
         svg.setAttribute('id', 'silhouetteBg');
         svg.setAttribute('class', 'silhouette-svg');
         svg.setAttribute('viewBox', `0 0 ${vbSize} ${vbSize}`);
         svg.setAttribute('preserveAspectRatio', 'none');
+        svg.style.setProperty('--silhouette-color', accent);
 
         for (let r = 0; r < size; r++) {
             for (let c = 0; c < size; c++) {
@@ -1637,7 +1690,7 @@
                 rect.setAttribute('width', '1');
                 rect.setAttribute('height', '1');
                 rect.setAttribute('rx', '0.15');
-                rect.setAttribute('fill', 'currentColor');
+                rect.setAttribute('fill', accent);
                 svg.appendChild(rect);
             }
         }
@@ -1655,6 +1708,12 @@
         }
     }
 
+    function applyCellColors(cell, shape, r, c) {
+        const colors = getCellCustomColors(shape, r, c);
+        cell.style.setProperty('--cell-custom-bg', colors.bg);
+        cell.style.setProperty('--cell-custom-border', colors.border);
+    }
+
     function createGrid(size, shapeType, keepMask = false, avoid = null) {
         gridSize = size;
         if (!keepMask) activeMask = generateMask(size, shapeType);
@@ -1669,8 +1728,11 @@
                 if (!activeMask[r][c]) {
                     cell.classList.add('inactive');
                     if (!showInactive) cell.classList.add('hide-inactive');
-                } else if (isSilhouetteShape(shapeType) && showSilhouetteCheck.checked) {
-                    cell.classList.add('silhouette-bg');
+                } else {
+                    applyCellColors(cell, shapeType, r, c);
+                    if (isSilhouetteShape(shapeType) && showSilhouetteCheck.checked) {
+                        cell.classList.add('silhouette-bg');
+                    }
                 }
                 cell.dataset.row = r;
                 cell.dataset.col = c;
@@ -1731,8 +1793,11 @@
                     if (!activeMask[r][c]) {
                         cell.classList.add('inactive');
                         if (!showInactive) cell.classList.add('hide-inactive');
-                    } else if (isSilhouetteShape(shape) && showSilhouetteCheck.checked) {
-                        cell.classList.add('silhouette-bg');
+                    } else {
+                        applyCellColors(cell, shape, r, c);
+                        if (isSilhouetteShape(shape) && showSilhouetteCheck.checked) {
+                            cell.classList.add('silhouette-bg');
+                        }
                     }
                 } else {
                     cell.classList.add('virtual');
