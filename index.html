@@ -18,7 +18,7 @@
             --cell-inactive-bg: #f2f2f2;
             --cell-inactive-border: #d5d5d5;
             --cell-virtual-bg: #f3e5f5;
-            --cell-virtual-border: #ba68c8; 
+            --cell-virtual-border: #ba68c8;
             --cell-visible-bg: #e1bee7;
             --cell-visible-border: #7b1fa2;
             --cell-correct-bg: #c8e6c9;
@@ -1019,10 +1019,10 @@
 
 <script>
     // Вставьте сюда URL вашей формы из Formspree, например: 'https://formspree.io/f/xxxxxxxx'
-    const FEEDBACK_ENDPOINT = 'https://formspree.io/f/mjyrjbor';
+    const FEEDBACK_ENDPOINT = '';
 
     // Необязательно: ссылка на Google Форму для подробного отзыва (можно оставить пустой)
-    const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/1Jnsb2alK4Dusuh-uxMoLK0hkP4C6ebnvcGxgN25ZIbc/edit';
+    const GOOGLE_FORM_URL = '';
 
     const SILHOUETTES = {
         rocket: {
@@ -1330,6 +1330,10 @@
         return '—';
     }
 
+    function getCell(r, c) {
+        return gridContainer.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
+    }
+
     function updateSizeOptions(preserveValue = true) {
         const shape = shapeSelect.value;
         const sil = isSilhouetteShape(shape);
@@ -1430,7 +1434,7 @@
         if (typeof s.showInactive === 'boolean') showInactiveCheck.checked = s.showInactive;
         if (typeof s.showSilhouette === 'boolean') showSilhouetteCheck.checked = s.showSilhouette;
         if (s.rings !== undefined) ringsSelect.value = s.rings;
-        if (s.cellSize) { cellSizeRange.value = s.cellSize; cellSize = parseInt(s.cellSize) || 45; applyCellSize(); }
+        if (s.cellSize) { cellSizeRange.value = s.cellSize; cellSize = parseInt(s.cellSize, 10) || 45; applyCellSize(); }
         if (s.theme) { themeSelect.value = s.theme; applyTheme(s.theme); }
         densityRange.disabled = (shapeSelect.value !== 'generated');
         return true;
@@ -1698,9 +1702,8 @@
         const shouldShow = forceShow || (!isPlaying && !isGuessing) || (isPlaying && showObjectDuringGame);
         if (!shouldShow) return;
         if (isInsideVisible(objectPos)) {
-            const idx = objectPos.row * gridSize + objectPos.col;
-            const target = gridContainer.children[idx];
-            if (target && target.classList.contains('cell')) {
+            const target = getCell(objectPos.row, objectPos.col);
+            if (target) {
                 target.textContent = currentObject;
                 target.classList.add('visible');
             }
@@ -1880,15 +1883,13 @@
         const correct = (r === objectPos.row && c === objectPos.col);
         recordStat(r, c, correct);
         if (correct) {
-            const idx = r * gridSize + c;
-            const cell = gridContainer.children[idx];
+            const cell = getCell(r, c);
             if (cell) { cell.textContent = currentObject; cell.classList.add('correct'); }
             statusDiv.textContent = 'Поздравляем! Вы точно указали положение объекта! 🎉';
             resultText.textContent = '';
             celebrate();
         } else {
-            const idx = r * gridSize + c;
-            const wrongCell = gridContainer.children[idx];
+            const wrongCell = getCell(r, c);
             if (wrongCell) {
                 wrongCell.classList.add('wrong');
                 const marker = document.createElement('span');
@@ -1897,8 +1898,7 @@
                 wrongCell.appendChild(marker);
             }
             if (isInsideVisible(objectPos) && activeMask[objectPos.row][objectPos.col]) {
-                const realIdx = objectPos.row * gridSize + objectPos.col;
-                const realCell = gridContainer.children[realIdx];
+                const realCell = getCell(objectPos.row, objectPos.col);
                 if (realCell) { realCell.textContent = currentObject; realCell.classList.add('correct'); }
             } else {
                 renderExtendedGrid(true);
