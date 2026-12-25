@@ -886,7 +886,7 @@
             </div>
             <div class="setting-item">
                 <label>Размер клеток</label>
-                <input type="range" id="cellSizeRange" min="40" max="100" step="5" value="45">
+                <input type="range" id="cellSizeRange" min="30" max="45" step="5" value="45">
                 <span id="cellSizeValue" style="font-size:12px;">45px</span>
             </div>
             <div class="setting-item">
@@ -1378,7 +1378,7 @@
         const padding = isMobile() ? 8 : 40;
         const available = wrapperWidth - padding;
         let newSize = Math.floor((available - gap * (cols - 1)) / cols);
-        newSize = Math.max(20, Math.min(100, newSize));
+        newSize = Math.max(20, Math.min(45, newSize));
         cellSize = newSize;
         cellSizeRange.value = cellSize;
         applyCellSize();
@@ -1434,7 +1434,13 @@
         if (typeof s.showInactive === 'boolean') showInactiveCheck.checked = s.showInactive;
         if (typeof s.showSilhouette === 'boolean') showSilhouetteCheck.checked = s.showSilhouette;
         if (s.rings !== undefined) ringsSelect.value = s.rings;
-        if (s.cellSize) { cellSizeRange.value = s.cellSize; cellSize = parseInt(s.cellSize, 10) || 45; applyCellSize(); }
+        if (s.cellSize) {
+            cellSize = parseInt(s.cellSize, 10) || 45;
+            if (cellSize > 45) cellSize = 45;
+            cellSizeRange.value = cellSize;
+            applyCellSize();
+        } 
+             
         if (s.theme) { themeSelect.value = s.theme; applyTheme(s.theme); }
         densityRange.disabled = (shapeSelect.value !== 'generated');
         return true;
@@ -2080,7 +2086,7 @@
 
     function changeCellSize(delta) {
         let newSize = cellSize + delta;
-        newSize = Math.max(40, Math.min(100, newSize));
+        newSize = Math.max(30, Math.min(45, newSize));
         if (newSize === cellSize) return;
         cellSize = newSize;
         cellSizeRange.value = cellSize;
