@@ -13,6 +13,7 @@
             --bg-container: #f5f5f7;
             --text-main: #333;
             --cell-bg: #ffffff;
+            --cell-silhouette-bg: rgba(255, 255, 255, 0.68);
             --cell-border: #ddd;
             --cell-inactive-bg: #f2f2f2;
             --cell-inactive-border: #d5d5d5;
@@ -39,6 +40,7 @@
             --bg-container: #0f0f1a;
             --text-main: #e0e0e0;
             --cell-bg: #1e1e2f;
+            --cell-silhouette-bg: rgba(30, 30, 47, 0.68);
             --cell-border: #3a3a5c;
             --cell-inactive-bg: #161622;
             --cell-inactive-border: #2a2a40;
@@ -64,6 +66,7 @@
             --bg-container: #fffafc;
             --text-main: #4a3a4a;
             --cell-bg: #ffffff;
+            --cell-silhouette-bg: rgba(255, 255, 255, 0.68);
             --cell-border: #f0d6e0;
             --cell-inactive-bg: #f8f2f5;
             --cell-inactive-border: #e8d8e0;
@@ -89,6 +92,7 @@
             --bg-container: #000000;
             --text-main: #ffffff;
             --cell-bg: #111111;
+            --cell-silhouette-bg: rgba(17, 17, 17, 0.68);
             --cell-border: #444444;
             --cell-inactive-bg: #080808;
             --cell-inactive-border: #222222;
@@ -188,6 +192,17 @@
             gap: 8px;
             justify-content: center;
             margin: auto;
+            position: relative;
+        }
+        .silhouette-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            color: var(--status-color);
+            opacity: 0.24;
         }
         .grid-placeholder {
             font-size: 15px;
@@ -214,6 +229,10 @@
             position: relative;
             user-select: none;
             box-sizing: border-box;
+            z-index: 1;
+        }
+        .cell.silhouette-bg {
+            background: var(--cell-silhouette-bg);
         }
         .cell.inactive {
             background: var(--cell-inactive-bg);
@@ -390,6 +409,10 @@
             background: var(--cell-bg);
             color: var(--text-main);
             box-sizing: border-box;
+        }
+        .setting-item select:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
         }
         .setting-item input[type="range"] { padding: 0; }
         .modal-footer {
@@ -782,13 +805,19 @@
                 <select id="shapeSelect">
                     <option value="square">Квадратное</option>
                     <option value="generated">Сгенерированное</option>
+                    <option value="rocket">Ракета (силуэт)</option>
+                    <option value="owl">Сова (силуэт)</option>
+                    <option value="tree">Ёлка (силуэт)</option>
+                    <option value="house">Домик (силуэт)</option>
+                    <option value="diamond">Ромб (силуэт)</option>
+                    <option value="boat">Кораблик (силуэт)</option>
                 </select>
             </div>
             <div class="setting-item">
                 <label>Доля активных клеток (сгенер.)</label>
                 <input type="range" id="densityRange" min="50" max="90" step="5" value="70">
                 <span id="densityValue" style="font-size:12px;">70%</span>
-                <span style="font-size:11px; opacity:0.7;">(точное число клеток, связная область)</span>
+                <span style="font-size:11px; opacity:0.7;">(только для сгенерированного поля)</span>
             </div>
             <div class="setting-item">
                 <label>Количество ходов</label>
@@ -842,6 +871,11 @@
                 <span style="font-size:12px;">(Бледные клетки для ориентации)</span>
             </div>
             <div class="setting-item">
+                <label>Показывать фон-силуэт</label>
+                <input type="checkbox" id="showSilhouetteCheck" checked>
+                <span style="font-size:12px;">(Бледная подложка у фигурных полей)</span>
+            </div>
+            <div class="setting-item">
                 <label>Колец вокруг поля</label>
                 <select id="ringsSelect">
                     <option value="0" selected>0 (без выхода)</option>
@@ -891,7 +925,8 @@
             <p>Повторить партию с теми же настройками на компьютере — клавиша <b>R</b>.</p>
 
             <h3>Настройки</h3>
-            <p>Кнопка <b>«⚙ Настройки»</b> открывает параметры: размер и форма поля, доля активных клеток для сгенерированного поля, количество ходов, скорость, ориентирование, объект, показ объекта во время игры, показ неактивных клеток, кольца вокруг поля, размер клеток, цветовая тема.</p>
+            <p>Кнопка <b>«⚙ Настройки»</b> открывает параметры: размер и форма поля (квадратное, сгенерированное или силуэт), доля активных клеток для сгенерированного поля, количество ходов, скорость, ориентирование, объект, показ объекта во время игры, показ неактивных клеток, показ фона-силуэта, кольца вокруг поля, размер клеток, цветовая тема.</p>
+            <p>Для полей-силуэтов доступны размеры 5×5, 7×7 и 10×10; список размеров подстраивается автоматически при выборе силуэта.</p>
             <p>После изменения настроек нажмите <b>«Сохранить настройки»</b> (на компьютере также работает <b>Enter</b>) — окно закроется, параметры запомнятся в браузере.</p>
             <p>На компьютере некоторые параметры меняются горячими клавишами: <b>↑ / ↓</b> — скорость, <b>+ / −</b> — размер клеток. <b>Esc</b> закрывает любое открытое окно, <b>H</b> открывает и закрывает «Помощь».</p>
             <p style="font-size:12px; opacity:0.8;">На смартфоне горячие клавиши не используются — там удобнее касания.</p>
@@ -984,10 +1019,211 @@
 
 <script>
     // Вставьте сюда URL вашей формы из Formspree, например: 'https://formspree.io/f/xxxxxxxx'
-    const FEEDBACK_ENDPOINT = 'https://formspree.io/f/mjyrjbor';
+    const FEEDBACK_ENDPOINT = '';
 
     // Необязательно: ссылка на Google Форму для подробного отзыва (можно оставить пустой)
-    const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSftTCDNrml_Wetnhxk_ASDFDfV5J8Jn3ioR8QLbUxDn24_yRw/viewform';
+    const GOOGLE_FORM_URL = '';
+
+    const SILHOUETTES = {
+        rocket: {
+            name: 'Ракета',
+            masks: {
+                5: [
+                    '..#..',
+                    '.###.',
+                    '.###.',
+                    '..#..',
+                    '.###.'
+                ],
+                7: [
+                    '...#...',
+                    '..###..',
+                    '.#####.',
+                    '..###..',
+                    '..###..',
+                    '...#...',
+                    '..###..'
+                ],
+                10: [
+                    '....##....',
+                    '...####...',
+                    '...####...',
+                    '..######..',
+                    '..######..',
+                    '...####...',
+                    '...####...',
+                    '....##....',
+                    '...####...',
+                    '..##..##..'
+                ]
+            }
+        },
+        owl: {
+            name: 'Сова',
+            masks: {
+                5: [
+                    '##.##',
+                    '#####',
+                    '.###.',
+                    '#####',
+                    '#.#.#'
+                ],
+                7: [
+                    '##...##',
+                    '#######',
+                    '#######',
+                    '.#####.',
+                    '#######',
+                    '.#####.',
+                    '.#.#.#.'
+                ],
+                10: [
+                    '.##....##.',
+                    '.########.',
+                    '.########.',
+                    '..######..',
+                    '.########.',
+                    '##########',
+                    '.########.',
+                    '.########.',
+                    '..######..',
+                    '..#.##.#..'
+                ]
+            }
+        },
+        tree: {
+            name: 'Ёлка',
+            masks: {
+                5: [
+                    '..#..',
+                    '.###.',
+                    '#####',
+                    '..#..',
+                    '..#..'
+                ],
+                7: [
+                    '...#...',
+                    '..###..',
+                    '.#####.',
+                    '#######',
+                    '...#...',
+                    '...#...',
+                    '..###..'
+                ],
+                10: [
+                    '....##....',
+                    '...####...',
+                    '..######..',
+                    '.########.',
+                    '....##....',
+                    '...####...',
+                    '..######..',
+                    '.########.',
+                    '....##....',
+                    '...####...'
+                ]
+            }
+        },
+        house: {
+            name: 'Домик',
+            masks: {
+                5: [
+                    '..#..',
+                    '.###.',
+                    '#####',
+                    '#####',
+                    '##.##'
+                ],
+                7: [
+                    '...#...',
+                    '..###..',
+                    '.#####.',
+                    '#######',
+                    '#######',
+                    '##.#.##',
+                    '##.#.##'
+                ],
+                10: [
+                    '....##....',
+                    '...####...',
+                    '..######..',
+                    '.########.',
+                    '##########',
+                    '##########',
+                    '###.##.###',
+                    '###.##.###',
+                    '###.##.###',
+                    '###.##.###'
+                ]
+            }
+        },
+        diamond: {
+            name: 'Ромб',
+            masks: {
+                5: [
+                    '..#..',
+                    '.###.',
+                    '#####',
+                    '.###.',
+                    '..#..'
+                ],
+                7: [
+                    '...#...',
+                    '..###..',
+                    '.#####.',
+                    '#######',
+                    '.#####.',
+                    '..###..',
+                    '...#...'
+                ],
+                10: [
+                    '....##....',
+                    '...####...',
+                    '..######..',
+                    '.########.',
+                    '##########',
+                    '##########',
+                    '.########.',
+                    '..######..',
+                    '...####...',
+                    '....##....'
+                ]
+            }
+        },
+        boat: {
+            name: 'Кораблик',
+            masks: {
+                5: [
+                    '..#..',
+                    '.###.',
+                    '.###.',
+                    '#####',
+                    '.###.'
+                ],
+                7: [
+                    '...#...',
+                    '..###..',
+                    '.#####.',
+                    '...#...',
+                    '#######',
+                    '.#####.',
+                    '..###..'
+                ],
+                10: [
+                    '....##....',
+                    '...####...',
+                    '..######..',
+                    '...####...',
+                    '....##....',
+                    '##########',
+                    '.########.',
+                    '.########.',
+                    '..######..',
+                    '...####...'
+                ]
+            }
+        }
+    };
 
     const gridContainer = document.getElementById('grid');
     const gridWrapper = document.getElementById('gridWrapper');
@@ -1019,6 +1255,7 @@
     const objectSelect = document.getElementById('objectSelect');
     const showObjectCheck = document.getElementById('showObjectCheck');
     const showInactiveCheck = document.getElementById('showInactiveCheck');
+    const showSilhouetteCheck = document.getElementById('showSilhouetteCheck');
     const ringsSelect = document.getElementById('ringsSelect');
     const cellSizeRange = document.getElementById('cellSizeRange');
     const cellSizeValue = document.getElementById('cellSizeValue');
@@ -1082,9 +1319,43 @@
         synth.speak(utter);
     }
 
+    function isSilhouetteShape(shape) {
+        return !!SILHOUETTES[shape];
+    }
+
+    function getShapeLabel(shape) {
+        if (shape === 'square') return 'Квадрат';
+        if (shape === 'generated') return 'Сгенер.';
+        if (SILHOUETTES[shape]) return SILHOUETTES[shape].name;
+        return '—';
+    }
+
+    function updateSizeOptions(preserveValue = true) {
+        const shape = shapeSelect.value;
+        const sil = isSilhouetteShape(shape);
+        const allowed = sil ? [5, 7, 10] : [3, 4, 5, 10, 15, 20];
+        const prev = parseInt(sizeSelect.value, 10);
+        sizeSelect.innerHTML = '';
+        allowed.forEach(n => {
+            const opt = document.createElement('option');
+            opt.value = String(n);
+            opt.textContent = `${n}x${n}`;
+            sizeSelect.appendChild(opt);
+        });
+        if (preserveValue && allowed.includes(prev)) {
+            sizeSelect.value = String(prev);
+        } else if (sil) {
+            sizeSelect.value = '7';
+        } else {
+            sizeSelect.value = '3';
+        }
+        densityRange.disabled = (shape !== 'generated');
+    }
+
     function applyCellSize() {
         document.documentElement.style.setProperty('--cell-size', cellSize + 'px');
         cellSizeValue.textContent = cellSize + 'px';
+        refreshSilhouetteBg();
     }
 
     function applyTheme(theme) {
@@ -1131,6 +1402,7 @@
             object: objectSelect.value,
             showObject: showObjectCheck.checked,
             showInactive: showInactiveCheck.checked,
+            showSilhouette: showSilhouetteCheck.checked,
             rings: ringsSelect.value,
             cellSize: cellSizeRange.value,
             theme: themeSelect.value
@@ -1142,8 +1414,13 @@
         let s;
         try { s = JSON.parse(localStorage.getItem('gameSettings') || 'null'); } catch (e) { s = null; }
         if (!s) return false;
-        if (s.size && [...sizeSelect.options].some(o => o.value === String(s.size))) sizeSelect.value = s.size;
         if (s.shape) shapeSelect.value = s.shape;
+        updateSizeOptions(false);
+        if (s.size && [...sizeSelect.options].some(o => o.value === String(s.size))) {
+            sizeSelect.value = String(s.size);
+        } else if (isSilhouetteShape(shapeSelect.value)) {
+            sizeSelect.value = '7';
+        }
         if (s.density) { densityRange.value = s.density; densityValue.textContent = s.density + '%'; }
         if (s.moves && [...movesSelect.options].some(o => o.value === String(s.moves))) movesSelect.value = s.moves;
         if (s.speed) speedSelect.value = s.speed;
@@ -1151,16 +1428,19 @@
         if (s.object) objectSelect.value = s.object;
         if (typeof s.showObject === 'boolean') showObjectCheck.checked = s.showObject;
         if (typeof s.showInactive === 'boolean') showInactiveCheck.checked = s.showInactive;
+        if (typeof s.showSilhouette === 'boolean') showSilhouetteCheck.checked = s.showSilhouette;
         if (s.rings !== undefined) ringsSelect.value = s.rings;
         if (s.cellSize) { cellSizeRange.value = s.cellSize; cellSize = parseInt(s.cellSize) || 45; applyCellSize(); }
         if (s.theme) { themeSelect.value = s.theme; applyTheme(s.theme); }
+        densityRange.disabled = (shapeSelect.value !== 'generated');
         return true;
     }
 
     function resetSettings() {
         localStorage.removeItem('gameSettings');
-        sizeSelect.value = '3';
         shapeSelect.value = 'square';
+        updateSizeOptions(false);
+        sizeSelect.value = '3';
         densityRange.value = '70';
         densityValue.textContent = '70%';
         movesSelect.value = '5';
@@ -1169,6 +1449,7 @@
         objectSelect.value = '🐱';
         showObjectCheck.checked = false;
         showInactiveCheck.checked = true;
+        showSilhouetteCheck.checked = true;
         ringsSelect.value = '0';
         cellSizeRange.value = '45';
         cellSize = 45;
@@ -1185,10 +1466,50 @@
         statusDiv.textContent = '';
     }
 
+    function keepLargestComponent(raw, size) {
+        const visited = Array.from({ length: size }, () => Array(size).fill(false));
+        let best = [];
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                if (raw[r][c] && !visited[r][c]) {
+                    const comp = [];
+                    const queue = [[r, c]];
+                    visited[r][c] = true;
+                    while (queue.length) {
+                        const [cr, cc] = queue.shift();
+                        comp.push([cr, cc]);
+                        for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+                            const nr = cr + dr, nc = cc + dc;
+                            if (nr >= 0 && nr < size && nc >= 0 && nc < size && raw[nr][nc] && !visited[nr][nc]) {
+                                visited[nr][nc] = true;
+                                queue.push([nr, nc]);
+                            }
+                        }
+                    }
+                    if (comp.length > best.length) best = comp;
+                }
+            }
+        }
+        const mask = Array.from({ length: size }, () => Array(size).fill(false));
+        for (const [r, c] of best) mask[r][c] = true;
+        if (best.length === 0) {
+            const mid = Math.floor(size / 2);
+            mask[mid][mid] = true;
+        }
+        return mask;
+    }
+
     function generateMask(size, shapeType) {
         const total = size * size;
         if (shapeType === 'square') {
             return Array.from({ length: size }, () => Array(size).fill(true));
+        }
+        if (SILHOUETTES[shapeType]) {
+            const rows = SILHOUETTES[shapeType].masks[size];
+            if (rows) {
+                const raw = rows.map(line => line.split('').map(ch => ch === '#'));
+                return keepLargestComponent(raw, size);
+            }
         }
         const target = Math.max(1, Math.min(total, Math.round(total * density / 100)));
         for (let attempt = 0; attempt < 30; attempt++) {
@@ -1280,6 +1601,50 @@
         return pool[Math.floor(Math.random() * pool.length)];
     }
 
+    function renderSilhouetteBg(size, shapeType) {
+        const old = document.getElementById('silhouetteBg');
+        if (old) old.remove();
+        if (!showSilhouetteCheck.checked) return;
+        if (!isSilhouetteShape(shapeType)) return;
+        if (!cellSize) return;
+
+        const gap = isMobile() ? 6 : 8;
+        const ratio = gap / cellSize;
+        const vbSize = size + (size - 1) * ratio;
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('id', 'silhouetteBg');
+        svg.setAttribute('class', 'silhouette-svg');
+        svg.setAttribute('viewBox', `0 0 ${vbSize} ${vbSize}`);
+        svg.setAttribute('preserveAspectRatio', 'none');
+
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                if (!activeMask[r][c]) continue;
+                const rect = document.createElementNS(ns, 'rect');
+                rect.setAttribute('x', c * (1 + ratio));
+                rect.setAttribute('y', r * (1 + ratio));
+                rect.setAttribute('width', '1');
+                rect.setAttribute('height', '1');
+                rect.setAttribute('rx', '0.15');
+                rect.setAttribute('fill', 'currentColor');
+                svg.appendChild(rect);
+            }
+        }
+        gridContainer.prepend(svg);
+    }
+
+    function refreshSilhouetteBg() {
+        if (isPlaying || isGuessing) return;
+        const shape = shapeSelect.value;
+        if (isSilhouetteShape(shape) && activeMask.length === gridSize) {
+            renderSilhouetteBg(gridSize, shape);
+        } else {
+            const old = document.getElementById('silhouetteBg');
+            if (old) old.remove();
+        }
+    }
+
     function createGrid(size, shapeType, keepMask = false, avoid = null) {
         gridSize = size;
         if (!keepMask) activeMask = generateMask(size, shapeType);
@@ -1294,11 +1659,16 @@
                 if (!activeMask[r][c]) {
                     cell.classList.add('inactive');
                     if (!showInactive) cell.classList.add('hide-inactive');
+                } else if (isSilhouetteShape(shapeType) && showSilhouetteCheck.checked) {
+                    cell.classList.add('silhouette-bg');
                 }
                 cell.dataset.row = r;
                 cell.dataset.col = c;
                 gridContainer.appendChild(cell);
             }
+        }
+        if (isSilhouetteShape(shapeType)) {
+            renderSilhouetteBg(size, shapeType);
         }
         objectPos = pickStartCell(size, activeMask, avoid);
         updateObjectVisual(true);
@@ -1342,6 +1712,7 @@
         ensureGridFitsMobile();
         gridContainer.style.gridTemplateColumns = `repeat(${extCols}, var(--cell-size))`;
         gridContainer.innerHTML = '';
+        const shape = currentGameSettings ? currentGameSettings.shape : shapeSelect.value;
         for (let r = minRow; r <= maxRow; r++) {
             for (let c = minCol; c <= maxCol; c++) {
                 const cell = document.createElement('div');
@@ -1351,6 +1722,8 @@
                     if (!activeMask[r][c]) {
                         cell.classList.add('inactive');
                         if (!showInactive) cell.classList.add('hide-inactive');
+                    } else if (isSilhouetteShape(shape) && showSilhouetteCheck.checked) {
+                        cell.classList.add('silhouette-bg');
                     }
                 } else {
                     cell.classList.add('virtual');
@@ -1390,16 +1763,16 @@
         if (isPlaying) return;
         resultText.textContent = '';
         isGuessing = false;
-        const size = parseInt(sizeSelect.value);
+        const size = parseInt(sizeSelect.value, 10);
         const shape = shapeSelect.value;
-        totalMoves = parseInt(movesSelect.value);
+        totalMoves = parseInt(movesSelect.value, 10);
         const speed = speedSelect.value;
         const orient = orientSelect.value;
         currentObject = objectSelect.value;
         showObjectDuringGame = showObjectCheck.checked;
         showInactive = showInactiveCheck.checked;
-        rings = parseInt(ringsSelect.value) || 0;
-        density = parseInt(densityRange.value) || 70;
+        rings = parseInt(ringsSelect.value, 10) || 0;
+        density = parseInt(densityRange.value, 10) || 70;
         currentGameSettings = { size, shape, moves: totalMoves, speed, orient, object: currentObject, showDuringGame: showObjectDuringGame, rings, density };
 
         let avoid = null;
@@ -1463,8 +1836,9 @@
         startBtn.textContent = 'НАЧАТЬ УПРАЖНЕНИЕ';
 
         if (aborted) {
-            if (shapeSelect.value === 'generated') showPlaceholder();
-            else createGrid(parseInt(sizeSelect.value), shapeSelect.value);
+            const shape = shapeSelect.value;
+            if (shape === 'generated') showPlaceholder();
+            else createGrid(parseInt(sizeSelect.value, 10), shape);
             statusDiv.textContent = '';
             resultText.textContent = '';
             return;
@@ -1482,8 +1856,8 @@
 
     function enableGuessing() {
         document.querySelectorAll('.cell').forEach(cell => {
-            const r = parseInt(cell.dataset.row);
-            const c = parseInt(cell.dataset.col);
+            const r = parseInt(cell.dataset.row, 10);
+            const c = parseInt(cell.dataset.col, 10);
             if (r >= 0 && r < gridSize && c >= 0 && c < gridSize && activeMask[r][c]) cell.classList.add('clickable');
         });
     }
@@ -1492,8 +1866,8 @@
         if (!isGuessing) return;
         const cell = e.target.closest('.cell');
         if (!cell) return;
-        const r = parseInt(cell.dataset.row);
-        const c = parseInt(cell.dataset.col);
+        const r = parseInt(cell.dataset.row, 10);
+        const c = parseInt(cell.dataset.col, 10);
         if (!(r >= 0 && r < gridSize && c >= 0 && c < gridSize)) return;
         if (!activeMask[r][c]) return;
         handleGuess(r, c);
@@ -1541,7 +1915,7 @@
             time: now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
             name: playerName,
             size: currentGameSettings ? currentGameSettings.size : gridSize,
-            shape: currentGameSettings ? (currentGameSettings.shape === 'square' ? 'Квадрат' : 'Сгенер.') : '—',
+            shape: currentGameSettings ? getShapeLabel(currentGameSettings.shape) : '—',
             moves: currentGameSettings ? currentGameSettings.moves : '—',
             speed: currentGameSettings ? currentGameSettings.speed : '—',
             orient: currentGameSettings ? (currentGameSettings.orient === 'directions' ? 'Направл.' : 'Стороны') : '—',
@@ -1674,10 +2048,12 @@
     function resetPreview() {
         if (!isPlaying && !isGuessing) {
             resultText.textContent = '';
-            rings = parseInt(ringsSelect.value) || 0;
+            rings = parseInt(ringsSelect.value, 10) || 0;
             showInactive = showInactiveCheck.checked;
-            if (shapeSelect.value === 'generated') showPlaceholder();
-            else createGrid(parseInt(sizeSelect.value), shapeSelect.value);
+            const shape = shapeSelect.value;
+            const size = parseInt(sizeSelect.value, 10);
+            if (shape === 'generated') showPlaceholder();
+            else createGrid(size, shape);
         }
     }
 
@@ -1882,20 +2258,21 @@
         if (e.target === feedbackOverlay) closeFeedback();
     });
 
+    updateSizeOptions(false);
     applyCellSize();
     loadSettings();
-    density = parseInt(densityRange.value) || 70;
+    density = parseInt(densityRange.value, 10) || 70;
     densityValue.textContent = density + '%';
     showInactive = showInactiveCheck.checked;
-    rings = parseInt(ringsSelect.value) || 0;
-    cellSize = parseInt(cellSizeRange.value) || 45;
+    rings = parseInt(ringsSelect.value, 10) || 0;
+    cellSize = parseInt(cellSizeRange.value, 10) || 45;
     applyCellSize();
     currentObject = objectSelect.value;
     showObjectDuringGame = showObjectCheck.checked;
     playerNameInput.value = playerName;
 
     if (shapeSelect.value === 'generated') showPlaceholder();
-    else createGrid(parseInt(sizeSelect.value), 'square');
+    else createGrid(parseInt(sizeSelect.value, 10), shapeSelect.value);
 
     renderStats();
 
@@ -1995,12 +2372,12 @@
     });
 
     saveSettingsBtn.addEventListener('click', () => {
-        rings = parseInt(ringsSelect.value) || 0;
+        rings = parseInt(ringsSelect.value, 10) || 0;
         showInactive = showInactiveCheck.checked;
-        cellSize = parseInt(cellSizeRange.value) || 45;
+        cellSize = parseInt(cellSizeRange.value, 10) || 45;
         currentObject = objectSelect.value;
         showObjectDuringGame = showObjectCheck.checked;
-        density = parseInt(densityRange.value) || 70;
+        density = parseInt(densityRange.value, 10) || 70;
         applyCellSize();
         resetPreview();
         saveSettings();
@@ -2009,10 +2386,14 @@
     });
 
     sizeSelect.addEventListener('change', () => { resetPreview(); saveSettings(); });
-    shapeSelect.addEventListener('change', () => { resetPreview(); saveSettings(); });
+    shapeSelect.addEventListener('change', () => {
+        updateSizeOptions(true);
+        resetPreview();
+        saveSettings();
+    });
     ringsSelect.addEventListener('change', () => { resetPreview(); saveSettings(); });
     densityRange.addEventListener('input', (e) => {
-        density = parseInt(e.target.value) || 70;
+        density = parseInt(e.target.value, 10) || 70;
         densityValue.textContent = density + '%';
         saveSettings();
     });
@@ -2034,8 +2415,12 @@
         resetPreview();
         saveSettings();
     });
+    showSilhouetteCheck.addEventListener('change', () => {
+        resetPreview();
+        saveSettings();
+    });
     cellSizeRange.addEventListener('input', (e) => {
-        cellSize = parseInt(e.target.value);
+        cellSize = parseInt(e.target.value, 10);
         applyCellSize();
         saveSettings();
     });
