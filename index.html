@@ -133,23 +133,23 @@
                 <input type="checkbox" id="showInactiveCheck">
                 <span style="font-size:12px;" data-i18n="settings.showInactiveHint">(Бледные клетки для ориентации)</span>
             </div>
+			
             <div class="setting-item">
                 <label data-i18n="settings.showSilhouette">Показывать фон-силуэт</label>
                 <input type="checkbox" id="showSilhouetteCheck">
                 <span style="font-size:12px;" data-i18n="settings.showSilhouetteHint">(Бледная подложка у фигурных полей)</span>
             </div>
-            <div class="setting-item">
-                <label data-i18n="settings.rings">Колец вокруг поля</label>
-                <select id="ringsSelect">
-                    <option value="0" selected data-i18n="settings.ringsNone">0 (без выхода)</option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                </select>
-                <span style="font-size:12px;" data-i18n="settings.ringsHint">(Виртуальные кольца)</span>
+
+			<div class="setting-item">
+                <label data-i18n="settings.showStart">Выделять стартовую клетку</label>
+                <input type="checkbox" id="showStartCheck" checked>
+                <span style="font-size:12px;" data-i18n="settings.showStartHint">(Опорный сигнал в начале партии)</span>
             </div>
+			
+			
             <div class="setting-item">
                 <label data-i18n="settings.cellSize">Размер клеток</label>
-                <input type="range" id="cellSizeRange" min="30" max="45" step="5" value="30">
+                <input type="range" id="cellSizeRange" min="20" max="45" step="5" value="30">
                 <span id="cellSizeValue" style="font-size:12px;">30px</span>
             </div>
             <div class="setting-item">
@@ -257,6 +257,7 @@
             <div class="setting-item">
                 <label data-i18n="settings.moves">Количество ходов</label>
                 <select id="qsMoves">
+					<option value="5">5</option>
                     <option value="10" selected>10</option>
                     <option value="15">15</option>
                     <option value="20">20</option>
@@ -288,6 +289,7 @@
             <div class="setting-item">
                 <label data-i18n="settings.cellSize">Размер клеток</label>
                 <select id="qsCellSize">
+					<option value="20">20px</option>
                     <option value="30" selected>30px</option>
                     <option value="35">35px</option>
                     <option value="40">40px</option>
@@ -303,6 +305,12 @@
                 </select>
             </div>
         </div>
+		
+		<div style="text-align:center; margin-top:10px; font-size:12px;">
+            <label><input type="checkbox" id="qsDontShow"> Не показывать при запуске</label>
+        </div>
+		
+		
         <div class="modal-footer">
             <button id="qsStartBtn" data-i18n="btn.start">СТАРТ</button>
             <button id="qsSettingsBtn" class="ghost-btn small-btn" data-i18n="btn.moreSettings">⚙ Все настройки</button>
