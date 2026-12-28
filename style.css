@@ -641,6 +641,10 @@ table.stats-table th {
 .feedback-alt.hidden { display: none; }
 
 @media (max-width: 768px) {
+    .modal { padding: 14px 12px; }
+    .qs-hint { font-size: 12px; margin-bottom: 10px; }
+    .settings-grid { gap: 10px; }
+    .setting-item { padding: 8px; }
     html, body {
         height: 100%;
         overflow: hidden;
@@ -795,4 +799,51 @@ table.stats-table th {
         line-height: 1.5;
         padding-bottom: 14px;
     }
+}
+
+@media (max-width: 768px) {
+    #quickstartOverlay .modal {
+        padding: 12px 12px 14px;
+    }
+    #quickstartOverlay .qs-hint {
+        font-size: 12px;
+        margin: 0 0 8px 0;
+    }
+    #quickstartOverlay .settings-grid {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+    #quickstartOverlay .setting-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 6px 10px;
+    }
+    #quickstartOverlay .setting-item label {
+        margin-bottom: 0;
+        font-size: 13px;
+        flex: 1 1 auto;
+    }
+    #quickstartOverlay .setting-item select {
+        width: auto;
+        min-width: 105px;
+        max-width: 48%;
+        flex: 0 0 auto;
+        padding: 4px 6px;
+        font-size: 13px;
+    }
+    #quickstartOverlay .modal-footer {
+        margin-top: 12px;
+    }
+}
+
+.cell.start-cell {
+    box-shadow: inset 0 0 0 3px #43a047, 0 0 8px rgba(67, 160, 71, 0.45);
+    border-color: #43a047;
+}
+
+.cell.start-cell {
+    box-shadow: inset 0 0 0 3px #43a047, 0 0 8px rgba(67, 160, 71, 0.45);
+    border-color: #43a047;
 }
