@@ -40,7 +40,8 @@ const I18N = {
         'btn.quickstart': '⚡ Быстрый старт',
         'btn.quickstartTitle': 'Открыть быстрый старт',
         'btn.moreSettings': '⚙ Все настройки',
-
+		'settings.showStart': 'Выделять стартовую клетку',
+		'settings.showStartHint': '(Опорный сигнал в начале партии)',
         'settings.title': 'Настройки упражнения',
         'settings.language': 'Язык',
         'settings.fieldSize': 'Размер поля',
@@ -220,7 +221,8 @@ const I18N = {
         'btn.quickstart': '⚡ Quick start',
         'btn.quickstartTitle': 'Open quick start',
         'btn.moreSettings': '⚙ All settings',
-
+		'settings.showStart': 'Highlight start cell',
+		'settings.showStartHint': '(Anchor signal at the start)',
         'settings.title': 'Exercise settings',
         'settings.language': 'Language',
         'settings.fieldSize': 'Field size',
@@ -631,7 +633,6 @@ const objectSelect = document.getElementById('objectSelect');
 const showObjectCheck = document.getElementById('showObjectCheck');
 const showInactiveCheck = document.getElementById('showInactiveCheck');
 const showSilhouetteCheck = document.getElementById('showSilhouetteCheck');
-const ringsSelect = document.getElementById('ringsSelect');
 const cellSizeRange = document.getElementById('cellSizeRange');
 const cellSizeValue = document.getElementById('cellSizeValue');
 const themeSelect = document.getElementById('themeSelect');
@@ -655,6 +656,7 @@ const feedbackAlt = document.getElementById('feedbackAlt');
 const feedbackGoogleLink = document.getElementById('feedbackGoogleLink');
 const directionPanel = document.getElementById('directionPanel');
 const inputModeSelect = document.getElementById('inputModeSelect');
+const showStartCheck = document.getElementById('showStartCheck');
 const quickstartOpenBtn = document.getElementById('quickstartOpenBtn');
 const quickstartOverlay = document.getElementById('quickstartOverlay');
 const qsCloseBtn = document.getElementById('qsCloseBtn');
@@ -665,12 +667,14 @@ const qsCellSize = document.getElementById('qsCellSize');
 const qsInputMode = document.getElementById('qsInputMode');
 const qsStartBtn = document.getElementById('qsStartBtn');
 const qsSettingsBtn = document.getElementById('qsSettingsBtn');
-
+const qsDontShow = document.getElementById('qsDontShow');
 let gridSize = 3;
 let activeMask = [];
 let totalMoves = 5;
 let currentMoves = 0;
 let objectPos = { row: 0, col: 0 };
+let startPos = { row: 0, col: 0 };
+let showStartCell = true;
 let isPlaying = false;
 let isGuessing = false;
 let gameInterval = null;
@@ -831,7 +835,7 @@ function getCellCustomColors(shape, r, c) {
 function updateSizeOptions(preserveValue = true) {
     const shape = shapeSelect.value;
     const sil = isSilhouetteShape(shape);
-    const allowed = sil ? [5, 7, 10] : [3, 4, 5, 10, 15, 20];
+    const allowed = sil ? [5, 7, 10] : (isMobile() ? [3, 4, 5, 10] : [3, 4, 5, 10, 15, 20]);
     const prev = parseInt(sizeSelect.value, 10);
     sizeSelect.innerHTML = '';
     allowed.forEach(n => {
@@ -867,12 +871,14 @@ function isMobile() {
 }
 
 function fitCellSizeToWrapper() {
-    const wrapperWidth = (gridScroll.clientWidth || gridWrapper.clientWidth || 800);
     const cols = gridSize + 2 * rings;
+    const rows = gridSize + 2 * rings;
     const gap = isMobile() ? 6 : 8;
-    const padding = isMobile() ? 8 : 40;
-    const available = wrapperWidth - padding;
-    let newSize = Math.floor((available - gap * (cols - 1)) / cols);
+    const availW = (gridScroll.clientWidth || gridWrapper.clientWidth || 800) - (isMobile() ? 8 : 20);
+    const availH = (gridScroll.clientHeight || window.innerHeight * 0.55) - (isMobile() ? 8 : 20);
+    const byW = Math.floor((availW - gap * (cols - 1)) / cols);
+    const byH = Math.floor((availH - gap * (rows - 1)) / rows);
+    let newSize = Math.min(byW, byH);
     newSize = Math.max(20, Math.min(45, newSize));
     cellSize = newSize;
     cellSizeRange.value = cellSize;
@@ -883,9 +889,11 @@ function ensureGridFitsMobile() {
     if (!isMobile()) return;
     const cols = gridSize + 2 * rings;
     const gap = 6;
-    const available = (gridScroll.clientWidth || window.innerWidth) - 8;
-    const needed = cols * cellSize + gap * (cols - 1);
-    if (needed > available) {
+    const availableW = (gridScroll.clientWidth || window.innerWidth) - 8;
+    const availableH = (gridScroll.clientHeight || window.innerHeight * 0.55) - 8;
+    const neededW = cols * cellSize + gap * (cols - 1);
+    const neededH = cols * cellSize + gap * (cols - 1);
+    if (neededW > availableW || neededH > availableH) {
         fitCellSizeToWrapper();
     }
 }
@@ -903,11 +911,11 @@ function saveSettings() {
         showObject: showObjectCheck.checked,
         showInactive: showInactiveCheck.checked,
         showSilhouette: showSilhouetteCheck.checked,
-        rings: ringsSelect.value,
         cellSize: cellSizeRange.value,
         theme: themeSelect.value,
         lang: currentLang,
-        inputMode: inputModeSelect.value
+        inputMode: inputModeSelect.value,
+		showStart: showStartCheck.checked
     };
     try { localStorage.setItem('gameSettings', JSON.stringify(s)); } catch (e) {}
 }
@@ -940,11 +948,10 @@ function loadSettings() {
         showInactiveCheck.checked = false;
         showSilhouetteCheck.checked = false;
     }
-    if (s.rings !== undefined) ringsSelect.value = s.rings;
     if (s.cellSize) {
         cellSize = parseInt(s.cellSize, 10) || 45;
         if (cellSize > 45) cellSize = 45;
-        if (cellSize < 30) cellSize = 30;
+        if (cellSize < 20) cellSize = 20;
         cellSizeRange.value = cellSize;
         applyCellSize();
     }
@@ -960,6 +967,7 @@ function loadSettings() {
         inputMode = 'sound';
     }
     densityRange.disabled = (shapeSelect.value !== 'generated');
+	if (typeof s.showStart === 'boolean') showStartCheck.checked = s.showStart;
     return true;
 }
 
@@ -977,7 +985,6 @@ function resetSettings() {
     showObjectCheck.checked = false;
     showInactiveCheck.checked = false;
     showSilhouetteCheck.checked = false;
-    ringsSelect.value = '0';
     cellSizeRange.value = '30';
     cellSize = 30;
     applyCellSize();
@@ -993,6 +1000,8 @@ function resetSettings() {
     density = 70;
     inputModeSelect.value = 'sound';
     inputMode = 'sound';
+	showStartCheck.checked = true;
+	showStartCell = true;
     clearDirectionArrow();
     resetPreview();
     saveSettings();
@@ -1217,6 +1226,8 @@ function createGrid(size, shapeType, keepMask = false, avoid = null) {
         renderSilhouetteBg(size, shapeType);
     }
     objectPos = pickStartCell(size, activeMask, avoid);
+	startPos = { row: objectPos.row, col: objectPos.col };
+	startPos = { row: objectPos.row, col: objectPos.col };
     updateObjectVisual(true);
 }
 
@@ -1241,6 +1252,13 @@ function updateObjectVisual(forceShow = false, extended = false) {
         const marker = cell.querySelector('.marker');
         if (marker) marker.remove();
     });
+	
+	
+	if (showStartCell && !extended && isInsideVisible(startPos) && activeMask[startPos.row] && activeMask[startPos.row][startPos.col]) {
+        const sc = getCell(startPos.row, startPos.col);
+    if (sc) sc.classList.add('start-cell');
+    }
+
     const shouldShow = forceShow || (!isPlaying && !isGuessing) || (isPlaying && showObjectDuringGame);
     if (!shouldShow) return;
     if (isInsideVisible(objectPos)) {
@@ -1311,7 +1329,7 @@ function startGame() {
     if (isPlaying) return;
     resultText.textContent = '';
     isGuessing = false;
-    const size = parseInt(sizeSelect.value, 10);
+    const size = Math.min(parseInt(sizeSelect.value, 10), isMobile() ? 10 : 20);
     const shape = shapeSelect.value;
     totalMoves = parseInt(movesSelect.value, 10);
     const speed = speedSelect.value;
@@ -1319,9 +1337,9 @@ function startGame() {
     currentObject = objectSelect.value;
     showObjectDuringGame = showObjectCheck.checked;
     showInactive = showInactiveCheck.checked;
-    rings = parseInt(ringsSelect.value, 10) || 0;
     density = parseInt(densityRange.value, 10) || 70;
     inputMode = inputModeSelect.value;
+	showStartCell = showStartCheck.checked;
     currentGameSettings = { size, shape, moves: totalMoves, speed, orient, object: currentObject, showDuringGame: showObjectDuringGame, rings, density, inputMode };
 
     let avoid = null;
@@ -1603,7 +1621,6 @@ function resetPreview() {
     if (!isPlaying && !isGuessing) {
         resultText.textContent = '';
         clearDirectionArrow();
-        rings = parseInt(ringsSelect.value, 10) || 0;
         showInactive = showInactiveCheck.checked;
         const shape = shapeSelect.value;
         const size = parseInt(sizeSelect.value, 10);
@@ -1621,7 +1638,7 @@ function closeResults() { resultsOverlay.classList.remove('open'); }
 
 function openQuickstart() {
     quickstartOverlay.classList.add('open');
-    const movesAllowed = ['10','15','20','30','50'];
+    const movesAllowed = ['5','10','15','20','30','50'];
     const curMoves = movesSelect.value;
     qsMoves.value = movesAllowed.includes(curMoves) ? curMoves : '10';
     const curShape = shapeSelect.value;
@@ -1632,13 +1649,14 @@ function openQuickstart() {
     const curCell = cellSizeRange.value;
     if ([...qsCellSize.options].some(o => o.value === curCell)) qsCellSize.value = curCell;
     qsInputMode.value = inputModeSelect.value;
+	qsDontShow.checked = (localStorage.getItem('qsAuto') === '0');
 }
 function closeQuickstart() {
     quickstartOverlay.classList.remove('open');
 }
 function applyQuickstart() {
     const shape = qsShape.value;
-    const size = qsSize.value;
+	const size = (isMobile() && parseInt(qsSize.value, 10) > 10) ? '10' : qsSize.value;
     const moves = qsMoves.value;
     const cs = qsCellSize.value;
     const im = qsInputMode.value;
@@ -1650,7 +1668,14 @@ function applyQuickstart() {
     } else {
         sizeSelect.value = '10';
     }
-    movesSelect.value = moves;
+    	
+	let movesOk = false;
+    for (let i = 0; i < movesSelect.options.length; i++) {
+        if (movesSelect.options[i].value === moves) { movesOk = true; break; }
+    }
+    if (movesOk) movesSelect.value = moves;
+	
+	
     cellSizeRange.value = cs;
     cellSize = parseInt(cs, 10) || 30;
     inputModeSelect.value = im;
@@ -1659,6 +1684,7 @@ function applyQuickstart() {
     applySettingImmediate();
     saveSettings();
     try { localStorage.setItem('qsSeen', '1'); } catch (e) {}
+	try { localStorage.setItem('qsAuto', qsDontShow.checked ? '0' : '1'); } catch (e) {}
     closeQuickstart();
     resetPreview();
     startGame();
@@ -1668,13 +1694,13 @@ function openSettingsFromQuickstart() {
     openSettings();
 }
 function applySettingImmediate() {
-    rings = parseInt(ringsSelect.value, 10) || 0;
     showInactive = showInactiveCheck.checked;
     cellSize = parseInt(cellSizeRange.value, 10) || 45;
     currentObject = objectSelect.value;
     showObjectDuringGame = showObjectCheck.checked;
     density = parseInt(densityRange.value, 10) || 70;
     inputMode = inputModeSelect.value;
+	showStartCell = showStartCheck.checked;
     if (!isPlaying && !isGuessing) resetPreview();
 }
 
@@ -1694,7 +1720,7 @@ function changeSpeed(delta) {
 
 function changeCellSize(delta) {
     let newSize = cellSize + delta;
-    newSize = Math.max(30, Math.min(45, newSize));
+    newSize = Math.max(20, Math.min(45, newSize));
     if (newSize === cellSize) return;
     cellSize = newSize;
     cellSizeRange.value = cellSize;
@@ -1883,7 +1909,7 @@ applyTranslations();
 density = parseInt(densityRange.value, 10) || 70;
 densityValue.textContent = density + '%';
 showInactive = showInactiveCheck.checked;
-rings = parseInt(ringsSelect.value, 10) || 0;
+
 cellSize = parseInt(cellSizeRange.value, 10) || 45;
 applyCellSize();
 currentObject = objectSelect.value;
@@ -1908,9 +1934,9 @@ else createGrid(parseInt(sizeSelect.value, 10), shapeSelect.value);
 
 renderStats();
 
-let qsSeen = false;
-try { qsSeen = localStorage.getItem('qsSeen') === '1'; } catch (e) {}
-if (!qsSeen) {
+let qsAuto = true;
+try { qsAuto = localStorage.getItem('qsAuto') !== '0'; } catch (e) {}
+if (qsAuto) {
     setTimeout(() => openQuickstart(), 300);
 }
 
@@ -2025,7 +2051,6 @@ document.addEventListener('keydown', (e) => {
 });
 
 saveSettingsBtn.addEventListener('click', () => {
-    rings = parseInt(ringsSelect.value, 10) || 0;
     showInactive = showInactiveCheck.checked;
     cellSize = parseInt(cellSizeRange.value, 10) || 45;
     currentObject = objectSelect.value;
@@ -2053,7 +2078,7 @@ shapeSelect.addEventListener('change', () => {
     resetPreview();
     saveSettings();
 });
-ringsSelect.addEventListener('change', () => { applySettingImmediate(); resetPreview(); saveSettings(); });
+
 densityRange.addEventListener('input', (e) => {
     density = parseInt(e.target.value, 10) || 70;
     densityValue.textContent = density + '%';
@@ -2106,6 +2131,13 @@ inputModeSelect.addEventListener('change', (e) => {
     if (inputMode === 'sound') clearDirectionArrow();
     saveSettings();
 });
+
+showStartCheck.addEventListener('change', (e) => {
+    showStartCell = e.target.checked;
+    if (!isPlaying && !isGuessing) updateObjectVisual();
+    saveSettings();
+});
+
 
 saveNameBtn.addEventListener('click', () => {
     const val = playerNameInput.value.trim();
