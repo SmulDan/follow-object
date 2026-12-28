@@ -12,7 +12,7 @@
 <body>
 <div class="container">
     <div class="top-actions">
-		<button id="quickstartOpenBtn" class="top-btn" data-i18n="btn.quickstart" data-i18n-title="btn.quickstartTitle" title="Быстрый старт">⚡ Быстрый старт</button>
+        <button id="quickstartOpenBtn" class="top-btn" data-i18n="btn.quickstart" data-i18n-title="btn.quickstartTitle" title="Быстрый старт">⚡ Быстрый старт</button>
         <button id="installBtn" class="top-btn hidden" data-i18n="btn.install" data-i18n-title="btn.installTitle" title="Установить приложение">📲 Установить</button>
         <button id="openBrowserBtn" class="top-btn hidden" data-i18n="btn.browser" data-i18n-title="btn.browserTitle" title="Открыть в браузере">🌐 В браузере</button>
         <button id="exitBtn" class="top-btn" data-i18n="btn.exit" data-i18n-title="btn.exitTitle" title="Выйти из приложения">⏻ Выход</button>
@@ -23,14 +23,6 @@
     </div>
 
     <div class="grid-wrapper" id="gridWrapper">
-	    
-		<div class="grid-wrapper" id="gridWrapper">
-			<div id="directionPanel" class="direction-panel hidden" aria-live="polite"></div>
-			<div class="grid-scroll" id="gridScroll">
-				<div id="grid" class="grid-container"></div>
-			</div>
-		</div>
-		
         <div id="directionPanel" class="direction-panel hidden" aria-live="polite"></div>
         <div class="grid-scroll" id="gridScroll">
             <div id="grid" class="grid-container"></div>
@@ -39,7 +31,7 @@
 
     <div class="controls" id="controlsPanel">
         <div class="btn-row">
-            <button id="startBtn" data-i18n="btn.start">СТАРТ</button>
+            <button id="startBtn" data-i18n="btn.start">Старт</button>
             <button id="stopBtn" class="stop-btn" style="display:none;" data-i18n="btn.stop">ОСТАНОВИТЬ</button>
             <button id="settingsToggleBtn" class="ghost-btn" data-i18n="btn.settings">⚙ Настройки</button>
             <button id="helpToggleBtn" class="ghost-btn" data-i18n="btn.help">? Помощь</button>
@@ -93,8 +85,8 @@
             <div class="setting-item">
                 <label data-i18n="settings.moves">Количество ходов</label>
                 <select id="movesSelect">
-                    <option value="5" selected>5</option>
-                    <option value="10">10</option>
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
                     <option value="15">15</option>
                     <option value="20">20</option>
                     <option value="30">30</option>
@@ -157,8 +149,8 @@
             </div>
             <div class="setting-item">
                 <label data-i18n="settings.cellSize">Размер клеток</label>
-                <input type="range" id="cellSizeRange" min="30" max="45" step="5" value="45">
-                <span id="cellSizeValue" style="font-size:12px;">45px</span>
+                <input type="range" id="cellSizeRange" min="30" max="45" step="5" value="30">
+                <span id="cellSizeValue" style="font-size:12px;">30px</span>
             </div>
             <div class="setting-item">
                 <label data-i18n="settings.theme">Цветовая тема</label>
@@ -293,8 +285,7 @@
                     <option value="15">15x15</option>
                 </select>
             </div>
-            
-			<div class="setting-item">
+            <div class="setting-item">
                 <label data-i18n="settings.cellSize">Размер клеток</label>
                 <select id="qsCellSize">
                     <option value="30" selected>30px</option>
@@ -303,7 +294,6 @@
                     <option value="45">45px</option>
                 </select>
             </div>
-			
             <div class="setting-item">
                 <label data-i18n="settings.inputMode">Показ команд</label>
                 <select id="qsInputMode">
