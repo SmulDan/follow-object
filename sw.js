@@ -1,9 +1,13 @@
-const CACHE_NAME = 'follow-object-v22';
+const CACHE_NAME = 'follow-object-v34';
 const ASSETS = [
   './',
   './index.html',
+  './style.css',
+  './game.js',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
