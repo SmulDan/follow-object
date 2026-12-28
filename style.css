@@ -214,7 +214,7 @@ body.theme-contrast .direction-arrow {
     display: flex;
     justify-content: flex-start;
     align-items: flex-start;
-	scrollbar-width: thin;
+    scrollbar-width: thin;
     scrollbar-color: var(--cell-border) transparent;
 }
 .grid-container {
@@ -419,6 +419,13 @@ button.ghost-btn {
     border-radius: 8px;
 }
 .modal-close:hover { background: var(--setting-border); }
+.qs-hint {
+    font-size: 13px;
+    opacity: 0.75;
+    text-align: center;
+    margin: 0 0 14px 0;
+    color: var(--text-main);
+}
 .settings-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -632,20 +639,6 @@ table.stats-table th {
 .feedback-alt { font-size: 12px; text-align: center; margin-top: 6px; }
 .feedback-alt a { color: var(--status-color); text-decoration: underline; }
 .feedback-alt.hidden { display: none; }
-
-.qs-hint {
-    font-size: 13px;
-    opacity: 0.75;
-    text-align: center;
-    margin: 0 0 14px 0;
-    color: var(--text-main);
-}
-
-
-.grid-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-.grid-scroll::-webkit-scrollbar-thumb { background: var(--cell-border); border-radius: 3px; }
-.grid-scroll::-webkit-scrollbar-track { background: transparent; }
-
 
 @media (max-width: 768px) {
     html, body {
