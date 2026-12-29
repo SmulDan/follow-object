@@ -40,6 +40,12 @@ const I18N = {
         'btn.quickstart': '⚡ Быстрый старт',
         'btn.quickstartTitle': 'Открыть быстрый старт',
         'btn.moreSettings': '⚙ Все настройки',
+		
+		'btn.voicePreview': '▶ Прослушать',
+		'settings.voiceHint': 'Короткая проверка голоса, тона и темпа',
+		'settings.voiceGenderMale': 'муж.',
+		'settings.voiceGenderFemale': 'жен.',
+		
 		'settings.showStart': 'Выделять стартовую клетку',
 		'settings.showStartHint': '(Опорный сигнал в начале партии)',
         'settings.title': 'Настройки упражнения',
@@ -74,6 +80,11 @@ const I18N = {
         'settings.inputSound': 'Только звук',
         'settings.inputArrows': 'Только стрелки',
         'settings.inputBoth': 'Звук и стрелки',
+
+		'settings.voice': 'Голос озвучки',
+		'settings.voiceAuto': 'Авто (по умолчанию)',
+		'settings.pitch': 'Тон голоса',
+		'settings.rate': 'Темп речи',
 
         'shape.square': 'Квадрат',
         'shape.generated': 'Сгенер.',
@@ -255,7 +266,17 @@ const I18N = {
         'settings.inputSound': 'Sound only',
         'settings.inputArrows': 'Arrows only',
         'settings.inputBoth': 'Sound and arrows',
-
+		
+		'settings.voice': 'Voice',
+		'settings.voiceAuto': 'Auto (default)',
+		'settings.pitch': 'Pitch',
+		'settings.rate': 'Speech rate',
+		
+		'btn.voicePreview': '▶ Preview',
+		'settings.voiceHint': 'Quick check of voice, pitch and rate',
+		'settings.voiceGenderMale': 'male',
+		'settings.voiceGenderFemale': 'female',
+		
         'shape.square': 'Square',
         'shape.generated': 'Gen.',
         'shape.rocket': 'Rocket',
@@ -656,6 +677,16 @@ const feedbackAlt = document.getElementById('feedbackAlt');
 const feedbackGoogleLink = document.getElementById('feedbackGoogleLink');
 const directionPanel = document.getElementById('directionPanel');
 const inputModeSelect = document.getElementById('inputModeSelect');
+
+const voiceSelect = document.getElementById('voiceSelect');
+
+const previewVoiceBtn = document.getElementById('previewVoiceBtn');
+
+const pitchRange = document.getElementById('pitchRange');
+const pitchValue = document.getElementById('pitchValue');
+const rateRange = document.getElementById('rateRange');
+const rateValue = document.getElementById('rateValue');
+
 const showStartCheck = document.getElementById('showStartCheck');
 const quickstartOpenBtn = document.getElementById('quickstartOpenBtn');
 const quickstartOverlay = document.getElementById('quickstartOverlay');
@@ -690,6 +721,11 @@ let currentGameSettings = null;
 let deferredPrompt = null;
 let feedbackRating = 0;
 let inputMode = 'sound';
+
+let selectedVoiceName = '';
+let speechPitch = 1;
+let speechRate = 1;
+
 let directionHideTimer = null;
 
 let localStats = [];
@@ -710,13 +746,62 @@ const isMessenger = /Telegram|TelegramBot|WhatsApp|VKWebApp|VK\/|Instagram|FBAN|
 const isAndroidWebView = /Android/i.test(ua) && (/wv/i.test(ua) || isMessenger);
 
 const synth = window.speechSynthesis;
+
 function speak(text) {
     if (synth.speaking) synth.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = currentLang === 'en' ? 'en-US' : 'ru-RU';
-    utter.rate = 1.0;
+    utter.rate = speechRate;
+    utter.pitch = speechPitch;
+    if (selectedVoiceName) {
+        const v = synth.getVoices().find(v => v.name === selectedVoiceName);
+        if (v) utter.voice = v;
+    }
     synth.speak(utter);
 }
+
+function populateVoices() {
+    if (!voiceSelect) return;
+    const voices = synth.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(currentLang));
+    voiceSelect.innerHTML = '';
+    const auto = document.createElement('option');
+    auto.value = '';
+    auto.textContent = t('settings.voiceAuto');
+    voiceSelect.appendChild(auto);
+    voices.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        
+		const g = detectVoiceGender(v.name);
+		opt.textContent = v.name + ' (' + v.lang + ')' + (g ? ' — ' + g : '');
+		
+		voiceSelect.appendChild(opt);
+    });
+    if (selectedVoiceName && voices.some(v => v.name === selectedVoiceName)) {
+        voiceSelect.value = selectedVoiceName;
+    } else {
+        voiceSelect.value = '';
+    }
+}
+
+
+function detectVoiceGender(name) {
+    const n = (name || '').toLowerCase();
+    if (!n) return '';
+    const male = ['male', 'man', 'муж', 'павел', 'дмитрий', 'иван', 'александр', 'сергей', 'андрей', 'максим', 'yuri', 'pavel', 'dmitry'];
+    const female = ['female', 'woman', 'жен', 'ирина', 'мария', 'елена', 'ольга', 'татьяна', 'анна', 'светлана', 'svetlana', 'irina', 'maria'];
+    if (male.some(w => n.includes(w))) return t('settings.voiceGenderMale');
+    if (female.some(w => n.includes(w))) return t('settings.voiceGenderFemale');
+    return '';
+}
+
+
+
+if (synth && synth.addEventListener) {
+    synth.addEventListener('voiceschanged', populateVoices);
+}
+
+
 
 const DIR_ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
 
@@ -900,6 +985,9 @@ function ensureGridFitsMobile() {
 
 function saveSettings() {
     const s = {
+		voice: selectedVoiceName,
+		pitch: speechPitch,
+		rate: speechRate,
         settingsVersion: SETTINGS_VERSION,
         size: sizeSelect.value,
         shape: shapeSelect.value,
@@ -923,7 +1011,13 @@ function saveSettings() {
 function loadSettings() {
     let s;
     try { s = JSON.parse(localStorage.getItem('gameSettings') || 'null'); } catch (e) { s = null; }
-    if (!s) return false;
+	if (!s) return false;
+	
+	if (typeof s.voice === 'string') selectedVoiceName = s.voice;
+	if (typeof s.pitch === 'number') speechPitch = s.pitch;
+	if (typeof s.rate === 'number') speechRate = s.rate;
+	
+	
     if (s.lang && LANG_OPTIONS.some(o => o.code === s.lang)) {
         currentLang = s.lang;
         langSelect.value = currentLang;
@@ -972,6 +1066,9 @@ function loadSettings() {
 }
 
 function resetSettings() {
+	selectedVoiceName = '';
+	speechPitch = 1;
+	speechRate = 1;
     localStorage.removeItem('gameSettings');
     shapeSelect.value = 'owl';
     updateSizeOptions(false);
@@ -985,8 +1082,8 @@ function resetSettings() {
     showObjectCheck.checked = false;
     showInactiveCheck.checked = false;
     showSilhouetteCheck.checked = false;
-    cellSizeRange.value = '30';
-    cellSize = 30;
+    cellSizeRange.value = '20';
+    cellSize = 20;
     applyCellSize();
     themeSelect.value = 'light';
     applyTheme('light');
@@ -1637,8 +1734,8 @@ function openResults() { renderStats(); resultsOverlay.classList.add('open'); }
 function closeResults() { resultsOverlay.classList.remove('open'); }
 
 function openQuickstart() {
-    quickstartOverlay.classList.add('open');
-    const movesAllowed = ['5','10','15','20','30','50'];
+    quickstartOverlay.classList.remove('open');
+    const movesAllowed = ['5','10','15','20','30','50'];	
     const curMoves = movesSelect.value;
     qsMoves.value = movesAllowed.includes(curMoves) ? curMoves : '10';
     const curShape = shapeSelect.value;
@@ -1650,10 +1747,20 @@ function openQuickstart() {
     if ([...qsCellSize.options].some(o => o.value === curCell)) qsCellSize.value = curCell;
     qsInputMode.value = inputModeSelect.value;
 	qsDontShow.checked = (localStorage.getItem('qsAuto') === '0');
+	
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            quickstartOverlay.classList.add('open');
+        });
+    });	
+	
 }
+
 function closeQuickstart() {
     quickstartOverlay.classList.remove('open');
+    if (!isPlaying && !isGuessing) resetPreview();
 }
+
 function applyQuickstart() {
     const shape = qsShape.value;
 	const size = (isMobile() && parseInt(qsSize.value, 10) > 10) ? '10' : qsSize.value;
@@ -1677,7 +1784,7 @@ function applyQuickstart() {
 	
 	
     cellSizeRange.value = cs;
-    cellSize = parseInt(cs, 10) || 30;
+    cellSize = parseInt(cs, 10) || 20;
     inputModeSelect.value = im;
     inputMode = im;
     applyCellSize();
@@ -1905,6 +2012,11 @@ updateSizeOptions(false);
 applyCellSize();
 loadSettings();
 applyTranslations();
+populateVoices();
+pitchRange.value = speechPitch;
+pitchValue.textContent = speechPitch.toFixed(1);
+rateRange.value = speechRate;
+rateValue.textContent = speechRate.toFixed(2);
 
 density = parseInt(densityRange.value, 10) || 70;
 densityValue.textContent = density + '%';
@@ -1921,23 +2033,23 @@ if (!localStorage.getItem('gameSettings')) {
     updateSizeOptions(false);
     sizeSelect.value = '10';
     movesSelect.value = '10';
-    cellSizeRange.value = '30';
-    cellSize = 30;
+    cellSizeRange.value = '20';
+    cellSize = 20;
     inputModeSelect.value = 'sound';
     inputMode = 'sound';
     applyCellSize();
     saveSettings();
 }
 
-if (shapeSelect.value === 'generated') showPlaceholder();
-else createGrid(parseInt(sizeSelect.value, 10), shapeSelect.value);
-
 renderStats();
 
 let qsAuto = true;
 try { qsAuto = localStorage.getItem('qsAuto') !== '0'; } catch (e) {}
 if (qsAuto) {
-    setTimeout(() => openQuickstart(), 300);
+    openQuickstart();
+} else {
+    if (shapeSelect.value === 'generated') showPlaceholder();
+    else createGrid(parseInt(sizeSelect.value, 10), shapeSelect.value);
 }
 
 startBtn.addEventListener('click', () => {
@@ -2122,6 +2234,8 @@ langSelect.addEventListener('change', (e) => {
         currentLang = v;
     }
     applyTranslations();
+	populateVoices();
+	
     applySettingImmediate();
     saveSettings();
 });
@@ -2167,8 +2281,33 @@ window.addEventListener('resize', () => {
     if (!isPlaying && !isGuessing) resetPreview();
 });
 
+
+voiceSelect.addEventListener('change', (e) => {
+    selectedVoiceName = e.target.value;
+    saveSettings();
+});
+pitchRange.addEventListener('input', (e) => {
+    speechPitch = parseFloat(e.target.value) || 1;
+    pitchValue.textContent = speechPitch.toFixed(1);
+    saveSettings();
+});
+rateRange.addEventListener('input', (e) => {
+    speechRate = parseFloat(e.target.value) || 1;
+    rateValue.textContent = speechRate.toFixed(2);
+    saveSettings();
+});
+
+previewVoiceBtn.addEventListener('click', () => {
+    const dirMap = orientSelect.value === 'directions'
+        ? dirNamesFor(currentLang)
+        : compassNamesFor(currentLang);
+    const sample = [t('speak.ready'), dirMap.up, dirMap.down, dirMap.left, dirMap.right].join(', ');
+    speak(sample);
+});
+
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
 }
+
