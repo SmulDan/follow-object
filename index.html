@@ -149,8 +149,8 @@
 			
             <div class="setting-item">
                 <label data-i18n="settings.cellSize">Размер клеток</label>
-                <input type="range" id="cellSizeRange" min="20" max="45" step="5" value="30">
-                <span id="cellSizeValue" style="font-size:12px;">30px</span>
+                <input type="range" id="cellSizeRange" min="20" max="45" step="5" value="20">
+                <span id="cellSizeValue" style="font-size:12px;">20px</span>
             </div>
             <div class="setting-item">
                 <label data-i18n="settings.theme">Цветовая тема</label>
@@ -169,6 +169,29 @@
                     <option value="both" data-i18n="settings.inputBoth">Звук и стрелки</option>
                 </select>
             </div>
+			
+			
+            <div class="setting-item">
+                <label data-i18n="settings.voice">Голос озвучки</label>
+                <select id="voiceSelect"></select>
+            </div>
+            <div class="setting-item">
+                <label data-i18n="settings.pitch">Тон голоса</label>
+                <input type="range" id="pitchRange" min="0.6" max="1.4" step="0.1" value="1">
+                <span id="pitchValue" style="font-size:12px;">1.0</span>
+            </div>
+            <div class="setting-item">
+                <label data-i18n="settings.rate">Темп речи</label>
+                <input type="range" id="rateRange" min="0.6" max="1.4" step="0.05" value="1">
+                <span id="rateValue" style="font-size:12px;">1.0</span>
+            </div>
+			
+			<div class="setting-item voice-preview-row">
+				<button type="button" id="previewVoiceBtn" class="small-btn" data-i18n="btn.voicePreview">▶ Прослушать</button>
+				<span style="font-size:11px; opacity:0.7;" data-i18n="settings.voiceHint">Короткая проверка голоса, тона и темпа</span>
+			</div>
+			
+			
         </div>
         <div class="modal-footer">
             <button id="saveSettingsBtn" data-i18n="btn.saveSettings">Сохранить настройки</button>
@@ -289,8 +312,8 @@
             <div class="setting-item">
                 <label data-i18n="settings.cellSize">Размер клеток</label>
                 <select id="qsCellSize">
-					<option value="20">20px</option>
-                    <option value="30" selected>30px</option>
+					<option value="20" selected>20px</option>
+					<option value="30">30px</option>
                     <option value="35">35px</option>
                     <option value="40">40px</option>
                     <option value="45">45px</option>
