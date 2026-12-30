@@ -7,6 +7,9 @@ const FEEDBACK_ENDPOINT = 'https://formspree.io/f/mjyrjbor';
 const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSftTCDNrml_Wetnhxk_ASDFDfV5J8Jn3ioR8QLbUxDn24_yRw/viewform';
 
 const SETTINGS_VERSION = 3;
+const AUTO_SHAPE_CYCLE = ['square', 'rocket', 'owl', 'tree', 'house', 'diamond', 'boat', 'generated'];
+const AUTO_SHAPE_STORAGE_KEY = 'autoShapeIndex';
+const FAIL_STREAK_STORAGE_KEY = 'failStreak';
 
 const LANG_OPTIONS = [
     { code: 'ru', label: 'Русский' },
@@ -52,6 +55,16 @@ const I18N = {
         'settings.language': 'Язык',
         'settings.fieldSize': 'Размер поля',
         'settings.fieldShape': 'Форма поля',
+
+		'settings.autoShape': 'Автосмена формы поля',
+		
+		'settings.autoDifficulty': 'Автосложность (ходы)',
+        'settings.autoDifficultyHint': '(Шаг ±5 после партии)',
+        'status.nextMoves': 'Ходов: {n}',
+		
+        'settings.autoShapeHint': '(Следующая форма после каждой партии)',
+        'status.nextShape': 'Следующее поле: {shape}',
+		
         'settings.density': 'Доля активных клеток (сгенер.)',
         'settings.densityHint': '(только для сгенерированного поля)',
         'settings.moves': 'Количество ходов',
@@ -238,6 +251,16 @@ const I18N = {
         'settings.language': 'Language',
         'settings.fieldSize': 'Field size',
         'settings.fieldShape': 'Field shape',
+		
+		'settings.autoShape': 'Auto shape change',
+		
+		'settings.autoDifficulty': 'Auto difficulty (moves)',
+        'settings.autoDifficultyHint': '(±5 after each game)',
+        'status.nextMoves': 'Moves: {n}',
+		
+        'settings.autoShapeHint': '(Next shape after each game)',
+        'status.nextShape': 'Next field: {shape}',
+		
         'settings.density': 'Active cell share (generated)',
         'settings.densityHint': '(generated field only)',
         'settings.moves': 'Number of moves',
@@ -412,14 +435,14 @@ function t(key, vars) {
 }
 
 const FIELD_PALETTES = {
-    square:    { hue: 285, sat: 52, light: 87, dark: 26, accent: 285 },
-    generated: { hue: 210, sat: 58, light: 87, dark: 25, accent: 210 },
-    rocket:    { hue: 228, sat: 64, light: 86, dark: 25, accent: 228 },
-    owl:       { hue: 272, sat: 54, light: 87, dark: 26, accent: 272 },
-    tree:      { hue: 136, sat: 48, light: 85, dark: 22, accent: 136 },
-    house:     { hue: 28,  sat: 72, light: 87, dark: 24, accent: 28 },
-    diamond:   { hue: 186, sat: 58, light: 86, dark: 23, accent: 186 },
-    boat:      { hue: 200, sat: 62, light: 86, dark: 24, accent: 200 }
+    square:    { hue: 285, sat: 50, light: 89, dark: 26, accent: 285 }, // сиренево-фиолетовый
+    generated: { hue: 205, sat: 55, light: 88, dark: 25, accent: 205 }, // голубой
+    rocket:    { hue: 245, sat: 55, light: 88, dark: 25, accent: 245 }, // индиго
+    owl:       { hue: 325, sat: 50, light: 89, dark: 26, accent: 325 }, // розово-пурпурный
+    tree:      { hue: 135, sat: 45, light: 88, dark: 22, accent: 135 }, // зелёный
+    house:     { hue: 35,  sat: 68, light: 89, dark: 24, accent: 35  }, // тёплый оранжевый
+    diamond:   { hue: 175, sat: 52, light: 88, dark: 23, accent: 175 }, // бирюзовый
+    boat:      { hue: 195, sat: 55, light: 88, dark: 24, accent: 195 }  // морской синий
 };
 
 const SILHOUETTES = {
@@ -645,6 +668,8 @@ const statusDiv = document.getElementById('status');
 const resultText = document.getElementById('resultText');
 const sizeSelect = document.getElementById('sizeSelect');
 const shapeSelect = document.getElementById('shapeSelect');
+const autoShapeCheck = document.getElementById('autoShapeCheck');
+const autoDifficultyCheck = document.getElementById('autoDifficultyCheck');
 const densityRange = document.getElementById('densityRange');
 const densityValue = document.getElementById('densityValue');
 const movesSelect = document.getElementById('movesSelect');
@@ -721,6 +746,9 @@ let currentGameSettings = null;
 let deferredPrompt = null;
 let feedbackRating = 0;
 let inputMode = 'sound';
+
+let autoShapeEnabled = true;
+let autoDifficultyEnabled = true;
 
 let selectedVoiceName = '';
 let speechPitch = 1;
@@ -878,6 +906,60 @@ function isSilhouetteShape(shape) {
     return !!SILHOUETTES[shape];
 }
 
+function adjustMovesIfNeeded() {
+    if (!autoDifficultyEnabled) return null;
+    const cur = parseInt(movesSelect.value, 10) || 10;
+    let newVal = cur;
+    let nextStreak = 0;
+    try {
+        nextStreak = parseInt(localStorage.getItem(FAIL_STREAK_STORAGE_KEY), 10) || 0;
+    } catch (e) {}
+
+    if (adjustMovesIfNeeded._lastCorrect === null || adjustMovesIfNeeded._lastCorrect === undefined) {
+        // первая партия после запуска — не меняем ходы и не считаем как неудачу
+        return null;
+    }
+
+    if (adjustMovesIfNeeded._lastCorrect) {
+        newVal = Math.min(30, cur + 5);
+        nextStreak = 0;
+    } else {
+        nextStreak += 1;
+        if (nextStreak >= 2) {
+            newVal = Math.max(5, cur - 5);
+            nextStreak = 0;
+        }
+    }
+    try { localStorage.setItem(FAIL_STREAK_STORAGE_KEY, String(nextStreak)); } catch (e) {}
+    movesSelect.value = String(newVal);
+    saveSettings();
+    return newVal;
+}
+
+function advanceShapeIfNeeded() {
+    if (!autoShapeEnabled) return null;
+    let idx = 0;
+    try {
+        const saved = parseInt(localStorage.getItem(AUTO_SHAPE_STORAGE_KEY), 10);
+        if (!isNaN(saved) && saved >= 0 && saved < AUTO_SHAPE_CYCLE.length) idx = saved;
+    } catch (e) {}
+    idx = (idx + 1) % AUTO_SHAPE_CYCLE.length;
+    const nextShape = AUTO_SHAPE_CYCLE[idx];
+    try { localStorage.setItem(AUTO_SHAPE_STORAGE_KEY, String(idx)); } catch (e) {}
+    shapeSelect.value = nextShape;
+    updateSizeOptions(true);
+    if (isSilhouetteShape(nextShape)) {
+        if (![...sizeSelect.options].some(o => o.value === sizeSelect.value)) {
+            sizeSelect.value = '7';
+        }
+    } else if (sizeSelect.value === '7' && !isSilhouetteShape(nextShape)) {
+        sizeSelect.value = '10';
+    }
+    return nextShape;
+}
+
+
+
 function getShapeLabel(shape) {
     if (shape === 'square') return t('shape.square');
     if (shape === 'generated') return t('shape.generated');
@@ -955,6 +1037,8 @@ function isMobile() {
     return window.matchMedia('(max-width: 768px)').matches;
 }
 
+
+
 function fitCellSizeToWrapper() {
     const cols = gridSize + 2 * rings;
     const rows = gridSize + 2 * rings;
@@ -964,7 +1048,7 @@ function fitCellSizeToWrapper() {
     const byW = Math.floor((availW - gap * (cols - 1)) / cols);
     const byH = Math.floor((availH - gap * (rows - 1)) / rows);
     let newSize = Math.min(byW, byH);
-    newSize = Math.max(20, Math.min(45, newSize));
+    newSize = Math.max(20, Math.min(30, newSize));
     cellSize = newSize;
     cellSizeRange.value = cellSize;
     applyCellSize();
@@ -991,6 +1075,8 @@ function saveSettings() {
         settingsVersion: SETTINGS_VERSION,
         size: sizeSelect.value,
         shape: shapeSelect.value,
+		autoShape: autoShapeEnabled,
+		autoDifficulty: autoDifficultyEnabled,
         density: densityRange.value,
         moves: movesSelect.value,
         speed: speedSelect.value,
@@ -1013,6 +1099,17 @@ function loadSettings() {
     try { s = JSON.parse(localStorage.getItem('gameSettings') || 'null'); } catch (e) { s = null; }
 	if (!s) return false;
 	
+	if (typeof s.autoShape === 'boolean') {
+        autoShapeEnabled = s.autoShape;
+        if (autoShapeCheck) autoShapeCheck.checked = autoShapeEnabled;
+    }
+	
+	if (typeof s.autoDifficulty === 'boolean') {
+        autoDifficultyEnabled = s.autoDifficulty;
+        if (autoDifficultyCheck) autoDifficultyCheck.checked = autoDifficultyEnabled;
+    }
+	
+	
 	if (typeof s.voice === 'string') selectedVoiceName = s.voice;
 	if (typeof s.pitch === 'number') speechPitch = s.pitch;
 	if (typeof s.rate === 'number') speechRate = s.rate;
@@ -1030,7 +1127,9 @@ function loadSettings() {
         sizeSelect.value = '7';
     }
     if (s.density) { densityRange.value = s.density; densityValue.textContent = s.density + '%'; }
+	
     if (s.moves && [...movesSelect.options].some(o => o.value === String(s.moves))) movesSelect.value = s.moves;
+	
     if (s.speed) speedSelect.value = s.speed;
     if (s.orient) orientSelect.value = s.orient;
     if (s.object) objectSelect.value = s.object;
@@ -1042,10 +1141,12 @@ function loadSettings() {
         showInactiveCheck.checked = false;
         showSilhouetteCheck.checked = false;
     }
+		
     if (s.cellSize) {
-        cellSize = parseInt(s.cellSize, 10) || 45;
-        if (cellSize > 45) cellSize = 45;
-        if (cellSize < 20) cellSize = 20;
+        cellSize = parseInt(s.cellSize, 10) || 20;
+        if (cellSize > 30) cellSize = 30;
+        if (cellSize < 20) cellSize = 20;		
+		
         cellSizeRange.value = cellSize;
         applyCellSize();
     }
@@ -1071,6 +1172,14 @@ function resetSettings() {
 	speechRate = 1;
     localStorage.removeItem('gameSettings');
     shapeSelect.value = 'owl';
+	
+	autoShapeEnabled = true;
+    if (autoShapeCheck) autoShapeCheck.checked = true;
+    autoDifficultyEnabled = true;
+    if (autoDifficultyCheck) autoDifficultyCheck.checked = true;
+    try { localStorage.removeItem(AUTO_SHAPE_STORAGE_KEY); } catch (e) {}
+    try { localStorage.removeItem(FAIL_STREAK_STORAGE_KEY); } catch (e) {}
+	
     updateSizeOptions(false);
     sizeSelect.value = '10';
     densityRange.value = '70';
@@ -1299,6 +1408,7 @@ function createGrid(size, shapeType, keepMask = false, avoid = null) {
     if (!keepMask) activeMask = generateMask(size, shapeType);
     setBounds();
     ensureGridFitsMobile();
+	
     gridContainer.style.gridTemplateColumns = `repeat(${size}, var(--cell-size))`;
     gridContainer.innerHTML = '';
     for (let r = 0; r < size; r++) {
@@ -1548,6 +1658,7 @@ function handleGuess(r, c) {
     document.querySelectorAll('.cell').forEach(cell => cell.classList.remove('clickable'));
     const correct = (r === objectPos.row && c === objectPos.col);
     recordStat(r, c, correct);
+	adjustMovesIfNeeded._lastCorrect = correct;
     if (correct) {
         const cell = getCell(r, c);
         if (cell) { cell.textContent = currentObject; cell.classList.add('correct'); }
@@ -1571,7 +1682,19 @@ function handleGuess(r, c) {
         }
         statusDiv.textContent = t('status.wrong');
         resultText.textContent = '';
+		
     }
+	
+	const next = advanceShapeIfNeeded();
+    if (next) {
+        statusDiv.textContent += ' ' + t('status.nextShape', { shape: getShapeLabel(next) });
+    }
+	
+	const nextMoves = adjustMovesIfNeeded();
+    if (nextMoves !== null) {
+        statusDiv.textContent += ' ' + t('status.nextMoves', { n: nextMoves });
+    }
+	
 }
 
 function recordStat(guessRow, guessCol, correct) {
@@ -1735,7 +1858,7 @@ function closeResults() { resultsOverlay.classList.remove('open'); }
 
 function openQuickstart() {
     quickstartOverlay.classList.remove('open');
-    const movesAllowed = ['5','10','15','20','30','50'];	
+    const movesAllowed = ['5','10','15','20','25','30'];	
     const curMoves = movesSelect.value;
     qsMoves.value = movesAllowed.includes(curMoves) ? curMoves : '10';
     const curShape = shapeSelect.value;
@@ -1807,6 +1930,11 @@ function applySettingImmediate() {
     showObjectDuringGame = showObjectCheck.checked;
     density = parseInt(densityRange.value, 10) || 70;
     inputMode = inputModeSelect.value;
+	
+	autoShapeEnabled = autoShapeCheck ? autoShapeCheck.checked : false;
+	autoDifficultyEnabled = autoDifficultyCheck ? autoDifficultyCheck.checked : false;
+	
+	
 	showStartCell = showStartCheck.checked;
     if (!isPlaying && !isGuessing) resetPreview();
 }
@@ -1827,7 +1955,7 @@ function changeSpeed(delta) {
 
 function changeCellSize(delta) {
     let newSize = cellSize + delta;
-    newSize = Math.max(20, Math.min(45, newSize));
+    newSize = Math.max(20, Math.min(30, newSize));
     if (newSize === cellSize) return;
     cellSize = newSize;
     cellSizeRange.value = cellSize;
@@ -2011,6 +2139,9 @@ feedbackOverlay.addEventListener('click', (e) => {
 updateSizeOptions(false);
 applyCellSize();
 loadSettings();
+
+adjustMovesIfNeeded._lastCorrect = null;
+
 applyTranslations();
 populateVoices();
 pitchRange.value = speechPitch;
@@ -2027,6 +2158,21 @@ applyCellSize();
 currentObject = objectSelect.value;
 showObjectDuringGame = showObjectCheck.checked;
 playerNameInput.value = playerName;
+
+
+if (autoShapeEnabled) {
+    let savedIdx = 0;
+    try {
+        const v = parseInt(localStorage.getItem(AUTO_SHAPE_STORAGE_KEY), 10);
+        if (!isNaN(v) && v >= 0 && v < AUTO_SHAPE_CYCLE.length) savedIdx = v;
+    } catch (e) {}
+    const nextShape = AUTO_SHAPE_CYCLE[(savedIdx + 1) % AUTO_SHAPE_CYCLE.length];
+    shapeSelect.value = nextShape;
+    updateSizeOptions(true);
+    if (isSilhouetteShape(nextShape) && ![...sizeSelect.options].some(o => o.value === sizeSelect.value)) {
+        sizeSelect.value = '7';
+    }
+}
 
 if (!localStorage.getItem('gameSettings')) {
     shapeSelect.value = 'owl';
@@ -2218,11 +2364,13 @@ showSilhouetteCheck.addEventListener('change', () => {
     resetPreview();
     saveSettings();
 });
+
 cellSizeRange.addEventListener('input', (e) => {
     cellSize = parseInt(e.target.value, 10);
     applyCellSize();
     saveSettings();
 });
+
 themeSelect.addEventListener('change', (e) => {
     applyTheme(e.target.value);
     applySettingImmediate();
@@ -2311,3 +2459,17 @@ if ('serviceWorker' in navigator) {
     });
 }
 
+if (autoShapeCheck) {
+    autoShapeCheck.addEventListener('change', (e) => {
+        autoShapeEnabled = e.target.checked;
+        saveSettings();
+    });
+	
+	if (autoDifficultyCheck) {
+    autoDifficultyCheck.addEventListener('change', (e) => {
+        autoDifficultyEnabled = e.target.checked;
+        saveSettings();
+    });
+}
+	
+}
