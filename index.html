@@ -76,6 +76,19 @@
                     <option value="boat" data-i18n="shape.boatOpt">Кораблик (силуэт)</option>
                 </select>
             </div>
+			
+			<div class="setting-item">
+                <label data-i18n="settings.autoShape">Автосмена формы поля</label>
+				<input type="checkbox" id="autoShapeCheck" checked>
+                <span style="font-size:12px;" data-i18n="settings.autoShapeHint">(Следующая форма после каждой партии)</span>
+            </div>
+			
+			 <div class="setting-item">
+                <label data-i18n="settings.autoDifficulty">Автосложность (ходы)</label>
+                <input type="checkbox" id="autoDifficultyCheck" checked>
+                <span style="font-size:12px;" data-i18n="settings.autoDifficultyHint">(Шаг ±5 после партии)</span>
+            </div>
+			
             <div class="setting-item">
                 <label data-i18n="settings.density">Доля активных клеток (сгенер.)</label>
                 <input type="range" id="densityRange" min="50" max="90" step="5" value="70">
@@ -89,9 +102,8 @@
                     <option value="10" selected>10</option>
                     <option value="15">15</option>
                     <option value="20">20</option>
+                    <option value="25">25</option>
                     <option value="30">30</option>
-                    <option value="40">40</option>
-                    <option value="50">50</option>
                 </select>
             </div>
             <div class="setting-item">
@@ -149,7 +161,7 @@
 			
             <div class="setting-item">
                 <label data-i18n="settings.cellSize">Размер клеток</label>
-                <input type="range" id="cellSizeRange" min="20" max="45" step="5" value="20">
+                <input type="range" id="cellSizeRange" min="20" max="30" step="5" value="20">
                 <span id="cellSizeValue" style="font-size:12px;">20px</span>
             </div>
             <div class="setting-item">
@@ -280,12 +292,12 @@
             <div class="setting-item">
                 <label data-i18n="settings.moves">Количество ходов</label>
                 <select id="qsMoves">
-					<option value="5">5</option>
+                    <option value="5">5</option>
                     <option value="10" selected>10</option>
                     <option value="15">15</option>
                     <option value="20">20</option>
+                    <option value="25">25</option>
                     <option value="30">30</option>
-                    <option value="50">50</option>
                 </select>
             </div>
             <div class="setting-item">
@@ -311,13 +323,13 @@
             </div>
             <div class="setting-item">
                 <label data-i18n="settings.cellSize">Размер клеток</label>
+				
                 <select id="qsCellSize">
 					<option value="20" selected>20px</option>
 					<option value="30">30px</option>
-                    <option value="35">35px</option>
-                    <option value="40">40px</option>
-                    <option value="45">45px</option>
                 </select>
+				
+				
             </div>
             <div class="setting-item">
                 <label data-i18n="settings.inputMode">Показ команд</label>
