@@ -31,6 +31,7 @@ const I18N = {
         'btn.settings': '⚙ Настройки',
         'btn.help': '? Помощь',
         'btn.results': '📊 Результаты',
+		'btn.scores': '🏆 Баллы',
         'btn.feedback': '✍️ Оставить отзыв',
         'btn.saveSettings': 'Сохранить настройки',
         'btn.fitSize': 'Подогнать размер клеток',
@@ -171,12 +172,23 @@ const I18N = {
         'results.colSpeed': 'Скор.',
         'results.colOrient': 'Ориент.',
         'results.colResult': 'Результат',
-        'results.correct': '✅ Верно',
+		'results.colScore': 'Баллы',
+		'results.correct': '✅ Верно',
         'results.wrong': '❌ Неверно',
         'results.orientDir': 'Направл.',
         'results.orientCompass': 'Стороны',
         'results.defaultPlayerName': 'Гость',
-
+		
+		'scores.title': 'Баллы',
+        'scores.total': 'Всего баллов',
+        'scores.avg': 'Средний',
+        'scores.avgWin': 'Средний за победу',
+        'scores.games': 'Партий',
+        'scores.formula': 'Формула: ходы × (1 + скорость × 0.35) × (1 + размер/40) × ориент × видимость × шаг × диагонали',
+		
+        'scores.rule.first': 'За промах баллы не начисляются',
+        'scores.rule.second': 'Второй промах подряд — −50% и −5 ходов',
+		'scores.rule.second': 'Промах — 0 баллов, сложность снижается (−5 ходов)',
         'feedback.title': 'Отзыв об игре',
         'feedback.rating': 'Насколько удобно играть?',
         'feedback.liked': 'Что понравилось / что можно улучшить?',
@@ -208,7 +220,8 @@ const I18N = {
         'status.exitBrowser': 'Вкладку можно закрыть крестиком в браузере.',
 
         'qs.title': 'Быстрый старт',
-        'qs.hint': 'Выберите основные параметры и нажмите «Старт». Тонкие настройки — в кнопке «⚙ Настройки».',
+		
+        'qs.hint': 'Выберите основные параметры (ходы, поле, шаг, диагонали) и нажмите «Старт». Тонкие настройки — в кнопке «⚙ Настройки».',
 
         'celebration.banner': '🎉 Победа! 🎉',
         'speak.ready': 'Приготовьтесь',
@@ -247,6 +260,7 @@ const I18N = {
         'btn.settings': '⚙ Settings',
         'btn.help': '? Help',
         'btn.results': '📊 Results',
+		'btn.scores': '🏆 Scores',
         'btn.feedback': '✍️ Leave feedback',
         'btn.saveSettings': 'Save settings',
         'btn.fitSize': 'Fit cell size',
@@ -386,12 +400,23 @@ const I18N = {
         'results.colSpeed': 'Speed',
         'results.colOrient': 'Orient.',
         'results.colResult': 'Result',
+		'results.colScore': 'Score',
         'results.correct': '✅ Correct',
         'results.wrong': '❌ Wrong',
         'results.orientDir': 'Direct.',
         'results.orientCompass': 'Card.',
         'results.defaultPlayerName': 'Guest',
 
+		'scores.title': 'Scores',
+        'scores.total': 'Total score',
+        'scores.avg': 'Average',
+        'scores.avgWin': 'Average per win',
+        'scores.games': 'Games',
+		
+        'scores.formula': 'Formula: moves × (1 + speed × 0.35) × (1 + size/40) × orient × visibility × step × diagonals',
+		
+        'scores.rule.first': 'No points for a miss',
+        'scores.rule.second': 'Miss — 0 points, difficulty drops (−5 moves)',
         'feedback.title': 'Feedback',
         'feedback.rating': 'How convenient is it to play?',
         'feedback.liked': 'What did you like / what could be improved?',
@@ -421,10 +446,8 @@ const I18N = {
         'status.clearConfirm': 'Clear the saved global statistics?',
         'status.exitStandalone': 'If the app did not close, use the system Home button.',
         'status.exitBrowser': 'You can close the tab with the browser cross.',
-
         'qs.title': 'Quick start',
-        'qs.hint': 'Pick the main parameters and press Start. Fine-tuning is under "⚙ Settings".',
-
+        'qs.hint': 'Pick the main parameters (moves, field, step, diagonals) and press Start. Fine-tuning is under "⚙ Settings".',
         'celebration.banner': '🎉 Victory! 🎉',
         'speak.ready': 'Get ready',
         'speak.finished': 'Finished',
@@ -752,6 +775,12 @@ const qsStartBtn = document.getElementById('qsStartBtn');
 const qsSettingsBtn = document.getElementById('qsSettingsBtn');
 const qsDontShow = document.getElementById('qsDontShow');
 
+const scoresToggleBtn = document.getElementById('scoresToggleBtn');
+const scoresOverlay = document.getElementById('scoresOverlay');
+const scoresCloseBtn = document.getElementById('scoresCloseBtn');
+const scoresSummary = document.getElementById('scoresSummary');
+const scoresContent = document.getElementById('scoresContent');
+
 const maxStepSelect = document.getElementById('maxStepSelect');
 const diagonalsCheck = document.getElementById('diagonalsCheck');
 const qsMaxStep = document.getElementById('qsMaxStep');
@@ -832,6 +861,26 @@ function getStepText(dir, step, orient) {
     const suffix = currentLang === 'en' ? STEP_SUFFIX_EN[step] : STEP_SUFFIX_RU[step];
     return base + (suffix || '');
 }
+
+const SPEED_IDX = { '15-20': 1, '25-35': 2, '50-60': 3, '110-120': 4, '170-180': 5 };
+
+function calcScore(settings, correct) {
+    if (!settings) return 0;
+    const moves = parseInt(settings.moves, 10) || 0;
+    const speedIdx = SPEED_IDX[settings.speed] || 1;
+    const size = parseInt(settings.size, 10) || 3;
+    
+	const orientMult = settings.orient === 'compass' ? 1.15 : 1.0;
+    const visibilityMult = settings.showDuringGame ? 0.7 : 1.0;
+    const stepMult = settings.maxStep === 3 ? 1.3 : (settings.maxStep === 2 ? 1.15 : 1.0);
+    const diagMult = settings.diagonals ? 1.2 : 1.0;
+    const base = moves * (1 + speedIdx * 0.35) * (1 + size / 40)
+        * orientMult * visibilityMult * stepMult * diagMult;
+   
+	if (correct) return Math.round(base);
+    return 0;
+}
+
 
 const ua = navigator.userAgent || '';
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -1666,8 +1715,9 @@ function startGame() {
 	showStartCell = showStartCheck.checked;
     maxStep = parseInt(maxStepSelect.value, 10) || 3;
     diagonalsEnabled = diagonalsCheck ? diagonalsCheck.checked : true;
-    currentGameSettings = { size, shape, moves: totalMoves, speed, orient, object: currentObject, showDuringGame: showObjectDuringGame, rings, density, inputMode };
-
+	
+    currentGameSettings = { size, shape, moves: totalMoves, speed, orient, object: currentObject, showDuringGame: showObjectDuringGame, rings, density, inputMode, maxStep, diagonals: diagonalsEnabled };
+		
     let avoid = null;
     try {
         const last = JSON.parse(localStorage.getItem('lastStartCell') || 'null');
@@ -1816,10 +1866,11 @@ function handleGuess(r, c) {
     }
 	
 }
-
+		
 function recordStat(guessRow, guessCol, correct) {
     const now = new Date();
     const locale = currentLang === 'en' ? 'en-US' : 'ru-RU';
+    const score = calcScore(currentGameSettings, correct);
     const entry = {
         date: now.toLocaleDateString(locale),
         time: now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
@@ -1831,9 +1882,11 @@ function recordStat(guessRow, guessCol, correct) {
         orient: currentGameSettings ? (currentGameSettings.orient === 'directions' ? t('results.orientDir') : t('results.orientCompass')) : '—',
         correct,
         object: currentGameSettings ? currentGameSettings.object : '—',
-        guess: `(${guessRow},${guessCol})`,
-        real: `(${objectPos.row},${objectPos.col})`
+	    guess: `(${guessRow},${guessCol})`,
+        real: `(${objectPos.row},${objectPos.col})`,
+        score
     };
+	
     localStats.unshift(entry);
     if (localStats.length > 100) localStats.pop();
     try {
@@ -1851,18 +1904,58 @@ function renderStats() {
     if (activeTab === 'local') data = localStats;
     else { try { data = JSON.parse(localStorage.getItem('gameGlobalStats') || '[]'); } catch (e) { data = []; } }
     if (!data.length) { statsContent.innerHTML = `<div class="stats-empty">${t('results.empty')}</div>`; return; }
+	
     let html = '<table class="stats-table"><thead><tr>' +
         `<th>${t('results.colDate')}</th><th>${t('results.colTime')}</th><th>${t('results.colPlayer')}</th>` +
         `<th>${t('results.colField')}</th><th>${t('results.colMoves')}</th><th>${t('results.colSpeed')}</th>` +
-        `<th>${t('results.colOrient')}</th><th>${t('results.colResult')}</th>` +
+        `<th>${t('results.colOrient')}</th><th>${t('results.colResult')}</th><th>${t('results.colScore')}</th>` +
         '</tr></thead><tbody>';
     for (const e of data) {
         const res = e.correct ? t('results.correct') : t('results.wrong');
-        html += `<tr><td>${e.date}</td><td>${e.time}</td><td>${e.name}</td><td>${e.size}x${e.size} ${e.shape}</td><td>${e.moves}</td><td>${e.speed}</td><td>${e.orient}</td><td>${res}</td></tr>`;
+        const sc = (e.score === undefined || e.score === null) ? '—' : e.score;
+        html += `<tr><td>${e.date}</td><td>${e.time}</td><td>${e.name}</td><td>${e.size}x${e.size} ${e.shape}</td><td>${e.moves}</td><td>${e.speed}</td><td>${e.orient}</td><td>${res}</td><td>${sc}</td></tr>`;
     }
+	
     html += '</tbody></table>';
     statsContent.innerHTML = html;
 }
+
+function renderScores() {
+    let data = [];
+    if (activeTab === 'local') data = localStats;
+    else { try { data = JSON.parse(localStorage.getItem('gameGlobalStats') || '[]'); } catch (e) { data = []; } }
+
+    const withScore = data.filter(e => typeof e.score === 'number');
+    const total = withScore.reduce((s, e) => s + e.score, 0);
+    const avg = withScore.length ? (total / withScore.length) : 0;
+    const wins = withScore.filter(e => e.correct);
+    const avgWin = wins.length ? (wins.reduce((s, e) => s + e.score, 0) / wins.length) : 0;
+
+    scoresSummary.innerHTML =
+        `<div class="scores-summary-row">` +
+        `<span><b>${t('scores.total')}:</b> ${total}</span>` +
+        `<span><b>${t('scores.avg')}:</b> ${avg.toFixed(1)}</span>` +
+        `<span><b>${t('scores.avgWin')}:</b> ${avgWin.toFixed(1)}</span>` +
+        `<span><b>${t('scores.games')}:</b> ${withScore.length}</span>` +
+        `</div>` +
+        `<div class="scores-formula">${t('scores.formula')}</div>` +
+        `<div class="scores-rules">${t('scores.rule.first')}</div>`;
+
+    if (!data.length) { scoresContent.innerHTML = `<div class="stats-empty">${t('results.empty')}</div>`; return; }
+    let html = '<table class="stats-table"><thead><tr>' +
+        `<th>${t('results.colDate')}</th><th>${t('results.colTime')}</th><th>${t('results.colField')}</th>` +
+        `<th>${t('results.colMoves')}</th><th>${t('results.colSpeed')}</th><th>${t('results.colResult')}</th><th>${t('results.colScore')}</th>` +
+        '</tr></thead><tbody>';
+    for (const e of data) {
+        const res = e.correct ? t('results.correct') : t('results.wrong');
+        const sc = (e.score === undefined || e.score === null) ? '—' : e.score;
+        html += `<tr><td>${e.date}</td><td>${e.time}</td><td>${e.size}x${e.size} ${e.shape}</td><td>${e.moves}</td><td>${e.speed}</td><td>${res}</td><td>${sc}</td></tr>`;
+    }
+    html += '</tbody></table>';
+    scoresContent.innerHTML = html;
+}
+
+
 
 function celebrate() {
     const variants = ['confetti', 'champagne', 'firework', 'emoji'];
@@ -2359,13 +2452,21 @@ resultsOverlay.addEventListener('click', (e) => {
     if (e.target === resultsOverlay) closeResults();
 });
 
+scoresToggleBtn.addEventListener('click', () => { renderScores(); scoresOverlay.classList.add('open'); });
+scoresCloseBtn.addEventListener('click', () => { scoresOverlay.classList.remove('open'); });
+scoresOverlay.addEventListener('click', (e) => {
+    if (e.target === scoresOverlay) scoresOverlay.classList.remove('open');
+});
+
 document.addEventListener('keydown', (e) => {
     const settingsOpen = settingsOverlay.classList.contains('open');
     const helpOpen = helpOverlay.classList.contains('open');
     const resultsOpen = resultsOverlay.classList.contains('open');
-    const feedbackOpen = feedbackOverlay.classList.contains('open');
+
+	const feedbackOpen = feedbackOverlay.classList.contains('open');
     const quickstartOpen = quickstartOverlay.classList.contains('open');
-    const anyModal = settingsOpen || helpOpen || resultsOpen || feedbackOpen || quickstartOpen;
+    const scoresOpen = scoresOverlay.classList.contains('open');
+    const anyModal = settingsOpen || helpOpen || resultsOpen || feedbackOpen || quickstartOpen || scoresOpen;
 
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
     const isField = tag === 'input' || tag === 'select' || tag === 'textarea';
@@ -2375,10 +2476,12 @@ document.addEventListener('keydown', (e) => {
         if (settingsOpen) closeSettings();
         if (helpOpen) closeHelp();
         if (resultsOpen) closeResults();
+        if (scoresOpen) scoresOverlay.classList.remove('open');
         if (feedbackOpen) closeFeedback();
         if (quickstartOpen) closeQuickstart();
         return;
     }
+	
 
     if (anyModal) {
         if (e.key === 'Enter' && settingsOpen && !isField && !isButton) {
@@ -2548,9 +2651,10 @@ saveNameBtn.addEventListener('click', () => {
 document.querySelectorAll('.stats-tab').forEach(tab => {
     tab.addEventListener('click', () => {
         document.querySelectorAll('.stats-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
+        document.querySelectorAll(`.stats-tab[data-tab="${tab.dataset.tab}"]`).forEach(t => t.classList.add('active'));
         activeTab = tab.dataset.tab;
         renderStats();
+        renderScores();
     });
 });
 
