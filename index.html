@@ -36,6 +36,9 @@
             <button id="settingsToggleBtn" class="ghost-btn" data-i18n="btn.settings">⚙ Настройки</button>
             <button id="helpToggleBtn" class="ghost-btn" data-i18n="btn.help">? Помощь</button>
             <button id="resultsToggleBtn" class="ghost-btn" data-i18n="btn.results">📊 Результаты</button>
+			
+			<button id="scoresToggleBtn" class="ghost-btn" data-i18n="btn.scores">🏆 Баллы</button>
+			
             <button type="button" id="feedbackLinkMain" class="btn-link feedback-trigger hidden" data-i18n="btn.feedback">✍️ Оставить отзыв</button>
         </div>
         <div id="status" class="status"></div>
@@ -259,6 +262,20 @@
         </div>
     </div>
 </div>
+
+<div id="scoresOverlay" class="modal-overlay">
+    <div class="modal">
+        <button class="modal-close" id="scoresCloseBtn">✕</button>
+        <h2 data-i18n="scores.title">Баллы</h2>
+        <div class="scores-summary" id="scoresSummary"></div>
+        <div class="stats-tabs">
+            <div class="stats-tab active" data-tab="local" data-i18n="results.tabLocal">Локальная (до перезагрузки)</div>
+            <div class="stats-tab" data-tab="global" data-i18n="results.tabGlobal">Общая (сохранённая)</div>
+        </div>
+        <div id="scoresContent" class="stats-table-wrap"></div>
+    </div>
+</div>
+
 
 <div id="feedbackOverlay" class="modal-overlay">
     <div class="modal" style="max-width: 520px;">
