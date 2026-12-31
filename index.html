@@ -90,6 +90,22 @@
             </div>
 			
             <div class="setting-item">
+                <label data-i18n="settings.maxStep">Макс. шаг</label>
+                <select id="maxStepSelect">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3" selected>3</option>
+                </select>
+                <span style="font-size:12px;" data-i18n="settings.maxStepHint">(Для основных направлений)</span>
+            </div>
+
+            <div class="setting-item">
+                <label data-i18n="settings.diagonals">Разрешить диагонали</label>
+                <input type="checkbox" id="diagonalsCheck" checked>
+                <span style="font-size:12px;" data-i18n="settings.diagonalsHint">(Шаг по диагонали всегда 1)</span>
+            </div>
+			
+            <div class="setting-item">
                 <label data-i18n="settings.density">Доля активных клеток (сгенер.)</label>
                 <input type="range" id="densityRange" min="50" max="90" step="5" value="70">
                 <span id="densityValue" style="font-size:12px;">70%</span>
@@ -338,6 +354,18 @@
                     <option value="arrows" data-i18n="settings.inputArrows">Только стрелки</option>
                     <option value="both" data-i18n="settings.inputBoth">Звук и стрелки</option>
                 </select>
+            </div>
+            <div class="setting-item">
+                <label data-i18n="settings.maxStep">Макс. шаг</label>
+                <select id="qsMaxStep">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3" selected>3</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label data-i18n="settings.diagonals">Разрешить диагонали</label>
+                <input type="checkbox" id="qsDiagonals" checked>
             </div>
         </div>
 		
