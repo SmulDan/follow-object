@@ -492,6 +492,29 @@ table.stats-table th {
     background: var(--settings-panel-bg);
 }
 .stats-empty { text-align: center; opacity: 0.7; font-size: 13px; padding: 10px; }
+
+.scores-summary {
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--text-main);
+}
+.scores-summary-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+.scores-summary-row b { color: var(--status-color); }
+.scores-formula, .scores-rules {
+    font-size: 11.5px;
+    opacity: 0.75;
+    text-align: center;
+    margin-top: 4px;
+}
+
+
 .stats-clear-btn {
     margin-top: 10px;
     padding: 6px 14px;
@@ -912,4 +935,18 @@ table.stats-table th {
         max-height: calc(100vh - 20px);
         max-height: calc(100dvh - 20px);
     }
+}
+
+#scoresOverlay .modal,
+#resultsOverlay .modal {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+#scoresOverlay .stats-table-wrap,
+#resultsOverlay .stats-table-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow: auto;
 }
