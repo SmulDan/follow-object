@@ -18,9 +18,8 @@ const LANG_OPTIONS = [
 
 const I18N = {
     ru: {
-        'title.app': 'Упражнение «Следи за объектом»',
-        'desc.app': 'Упражнение направлено на развитие концентрации и распределения внимания. Способствует формированию периферического зрения, навыка скорочтения, ориентировании в пространстве, помогает развить память.',
-
+		'title.app': 'Где объект?',
+        'desc.app': 'Фокус на внимании. Упражнение направлено на развитие концентрации и распределения внимания. Способствует формированию периферического зрения, навыка скорочтения, ориентировании в пространстве, помогает развить память.',
         'btn.install': '📲 Установить',
         'btn.installTitle': 'Установить приложение',
         'btn.browser': '🌐 В браузере',
@@ -187,7 +186,7 @@ const I18N = {
         'feedback.name': 'Имя или контакт (необязательно)',
         'feedback.namePlaceholder': 'Как к вам обращаться',
         'feedback.googleLink': 'Открыть подробную форму в браузере',
-        'feedback.subject': 'Отзыв об игре «Следи за объектом»',
+        'feedback.subject': 'Отзыв об игре «Где объект?»',
         'feedback.sending': 'Отправка…',
         'feedback.success': 'Спасибо! Отзыв отправлен.',
         'feedback.error': 'Не удалось отправить. Попробуйте ещё раз.',
@@ -234,8 +233,8 @@ const I18N = {
         'compass.down-right': 'юго-восток'
     },
     en: {
-        'title.app': 'Follow the Object',
-        'desc.app': 'This exercise develops concentration, attention distribution, peripheral vision, speed reading, spatial orientation, and memory.',
+        'title.app': 'Where is the object?',
+        'desc.app': 'Focus on attention. This exercise develops concentration, attention distribution, peripheral vision, speed reading, spatial orientation, and memory.',
 
         'btn.install': '📲 Install',
         'btn.installTitle': 'Install app',
