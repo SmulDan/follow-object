@@ -61,6 +61,11 @@ const I18N = {
 		'settings.autoDifficulty': 'Автосложность (ходы)',
         'settings.autoDifficultyHint': '(Шаг ±5 после партии)',
         'status.nextMoves': 'Ходов: {n}',
+
+        'settings.maxStep': 'Макс. шаг',
+        'settings.maxStepHint': '(Для основных направлений)',
+        'settings.diagonals': 'Разрешить диагонали',
+        'settings.diagonalsHint': '(Шаг по диагонали всегда 1)',
 		
         'settings.autoShapeHint': '(Следующая форма после каждой партии)',
         'status.nextShape': 'Следующее поле: {shape}',
@@ -217,7 +222,16 @@ const I18N = {
         'compass.up': 'Север',
         'compass.down': 'Юг',
         'compass.left': 'Запад',
-        'compass.right': 'Восток'
+        'compass.right': 'Восток',
+
+        'dir.up-left': 'вверх-влево',
+        'dir.up-right': 'вверх-вправо',
+        'dir.down-left': 'вниз-влево',
+        'dir.down-right': 'вниз-вправо',
+        'compass.up-left': 'северо-запад',
+        'compass.up-right': 'северо-восток',
+        'compass.down-left': 'юго-запад',
+        'compass.down-right': 'юго-восток'
     },
     en: {
         'title.app': 'Follow the Object',
@@ -257,6 +271,11 @@ const I18N = {
 		'settings.autoDifficulty': 'Auto difficulty (moves)',
         'settings.autoDifficultyHint': '(±5 after each game)',
         'status.nextMoves': 'Moves: {n}',
+
+        'settings.maxStep': 'Max step',
+        'settings.maxStepHint': '(Cardinal directions)',
+        'settings.diagonals': 'Allow diagonals',
+        'settings.diagonalsHint': '(Diagonal step is always 1)',
 		
         'settings.autoShapeHint': '(Next shape after each game)',
         'status.nextShape': 'Next field: {shape}',
@@ -418,7 +437,16 @@ const I18N = {
         'compass.up': 'North',
         'compass.down': 'South',
         'compass.left': 'West',
-        'compass.right': 'East'
+        'compass.right': 'East',
+
+        'dir.up-left': 'up-left',
+        'dir.up-right': 'up-right',
+        'dir.down-left': 'down-left',
+        'dir.down-right': 'down-right',
+        'compass.up-left': 'north-west',
+        'compass.up-right': 'north-east',
+        'compass.down-left': 'south-west',
+        'compass.down-right': 'south-east'
     }
 };
 
@@ -435,14 +463,14 @@ function t(key, vars) {
 }
 
 const FIELD_PALETTES = {
-    square:    { hue: 285, sat: 50, light: 89, dark: 26, accent: 285 }, // сиренево-фиолетовый
-    generated: { hue: 205, sat: 55, light: 88, dark: 25, accent: 205 }, // голубой
-    rocket:    { hue: 245, sat: 55, light: 88, dark: 25, accent: 245 }, // индиго
-    owl:       { hue: 325, sat: 50, light: 89, dark: 26, accent: 325 }, // розово-пурпурный
-    tree:      { hue: 135, sat: 45, light: 88, dark: 22, accent: 135 }, // зелёный
-    house:     { hue: 35,  sat: 68, light: 89, dark: 24, accent: 35  }, // тёплый оранжевый
-    diamond:   { hue: 175, sat: 52, light: 88, dark: 23, accent: 175 }, // бирюзовый
-    boat:      { hue: 195, sat: 55, light: 88, dark: 24, accent: 195 }  // морской синий
+    square:    { hue: 285, sat: 50, light: 89, dark: 26, accent: 285 },
+    generated: { hue: 205, sat: 55, light: 88, dark: 25, accent: 205 },
+    rocket:    { hue: 245, sat: 55, light: 88, dark: 25, accent: 245 },
+    owl:       { hue: 325, sat: 50, light: 89, dark: 26, accent: 325 },
+    tree:      { hue: 135, sat: 45, light: 88, dark: 22, accent: 135 },
+    house:     { hue: 35,  sat: 68, light: 89, dark: 24, accent: 35  },
+    diamond:   { hue: 175, sat: 52, light: 88, dark: 23, accent: 175 },
+    boat:      { hue: 195, sat: 55, light: 88, dark: 24, accent: 195 }
 };
 
 const SILHOUETTES = {
@@ -724,6 +752,12 @@ const qsInputMode = document.getElementById('qsInputMode');
 const qsStartBtn = document.getElementById('qsStartBtn');
 const qsSettingsBtn = document.getElementById('qsSettingsBtn');
 const qsDontShow = document.getElementById('qsDontShow');
+
+const maxStepSelect = document.getElementById('maxStepSelect');
+const diagonalsCheck = document.getElementById('diagonalsCheck');
+const qsMaxStep = document.getElementById('qsMaxStep');
+const qsDiagonals = document.getElementById('qsDiagonals');
+
 let gridSize = 3;
 let activeMask = [];
 let totalMoves = 5;
@@ -756,17 +790,49 @@ let speechRate = 1;
 
 let directionHideTimer = null;
 
+let maxStep = 3;
+let diagonalsEnabled = true;
+
 let localStats = [];
 let playerName = localStorage.getItem('gamePlayerName') || '';
 let activeTab = 'local';
 
-const dirNamesRu = { up: 'вверх', down: 'вниз', left: 'влево', right: 'вправо' };
-const dirNamesEn = { up: 'up', down: 'down', left: 'left', right: 'right' };
-const compassNamesRu = { up: 'Север', down: 'Юг', left: 'Запад', right: 'Восток' };
-const compassNamesEn = { up: 'North', down: 'South', left: 'West', right: 'East' };
+const dirNamesRu = {
+    up: 'вверх', down: 'вниз', left: 'влево', right: 'вправо',
+    'up-left': 'вверх-влево', 'up-right': 'вверх-вправо',
+    'down-left': 'вниз-влево', 'down-right': 'вниз-вправо'
+};
+const dirNamesEn = {
+    up: 'up', down: 'down', left: 'left', right: 'right',
+    'up-left': 'up-left', 'up-right': 'up-right',
+    'down-left': 'down-left', 'down-right': 'down-right'
+};
+const compassNamesRu = {
+    up: 'Север', down: 'Юг', left: 'Запад', right: 'Восток',
+    'up-left': 'северо-запад', 'up-right': 'северо-восток',
+    'down-left': 'юго-запад', 'down-right': 'юго-восток'
+};
+const compassNamesEn = {
+    up: 'North', down: 'South', left: 'West', right: 'East',
+    'up-left': 'north-west', 'up-right': 'north-east',
+    'down-left': 'south-west', 'down-right': 'south-east'
+};
 
 function dirNamesFor(lang) { return lang === 'en' ? dirNamesEn : dirNamesRu; }
 function compassNamesFor(lang) { return lang === 'en' ? compassNamesEn : compassNamesRu; }
+
+const STEP_SUFFIX_RU = { 1: '', 2: ' на две', 3: ' на три' };
+const STEP_SUFFIX_EN = { 1: '', 2: ' two', 3: ' three' };
+
+function getStepText(dir, step, orient) {
+    const isDiag = dir.includes('-');
+    const map = (orient === 'directions') ? dirNamesFor(currentLang) : compassNamesFor(currentLang);
+    const base = map[dir];
+    if (!base) return '';
+    if (isDiag) return base;
+    const suffix = currentLang === 'en' ? STEP_SUFFIX_EN[step] : STEP_SUFFIX_RU[step];
+    return base + (suffix || '');
+}
 
 const ua = navigator.userAgent || '';
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -799,7 +865,7 @@ function populateVoices() {
     voices.forEach(v => {
         const opt = document.createElement('option');
         opt.value = v.name;
-        
+		
 		const g = detectVoiceGender(v.name);
 		opt.textContent = v.name + ' (' + v.lang + ')' + (g ? ' — ' + g : '');
 		
@@ -831,7 +897,10 @@ if (synth && synth.addEventListener) {
 
 
 
-const DIR_ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
+const DIR_ARROWS = {
+    up: '↑', down: '↓', left: '←', right: '→',
+    'up-left': '↖', 'up-right': '↗', 'down-left': '↙', 'down-right': '↘'
+};
 
 function clearDirectionArrow() {
     if (directionHideTimer) {
@@ -843,7 +912,7 @@ function clearDirectionArrow() {
     directionPanel.classList.add('hidden');
 }
 
-function showDirectionArrow(dir, delay) {
+function showDirectionArrow(dir, delay, step = 1) {
     if (!directionPanel) return;
     const arrow = DIR_ARROWS[dir];
     if (!arrow) return;
@@ -851,26 +920,28 @@ function showDirectionArrow(dir, delay) {
         clearTimeout(directionHideTimer);
         directionHideTimer = null;
     }
+    const isDiag = dir.includes('-');
+    const count = isDiag ? 1 : Math.max(1, Math.min(3, step));
     const fast = delay <= 500;
     directionPanel.classList.remove('hidden');
     directionPanel.innerHTML = '';
+    const makeMain = () => {
+        const s = document.createElement('span');
+        s.className = 'direction-arrow';
+        s.textContent = arrow;
+        return s;
+    };
     if (fast) {
-        const main = document.createElement('span');
-        main.className = 'direction-arrow';
-        main.textContent = arrow;
-        directionPanel.appendChild(main);
+        for (let i = 0; i < count; i++) directionPanel.appendChild(makeMain());
     } else {
         const left = document.createElement('span');
         left.className = 'direction-arrow side';
         left.textContent = arrow;
-        const main = document.createElement('span');
-        main.className = 'direction-arrow';
-        main.textContent = arrow;
+        directionPanel.appendChild(left);
+        for (let i = 0; i < count; i++) directionPanel.appendChild(makeMain());
         const right = document.createElement('span');
         right.className = 'direction-arrow side';
         right.textContent = arrow;
-        directionPanel.appendChild(left);
-        directionPanel.appendChild(main);
         directionPanel.appendChild(right);
     }
     const hideAfter = Math.max(120, Math.floor(delay * 0.8));
@@ -916,7 +987,6 @@ function adjustMovesIfNeeded() {
     } catch (e) {}
 
     if (adjustMovesIfNeeded._lastCorrect === null || adjustMovesIfNeeded._lastCorrect === undefined) {
-        // первая партия после запуска — не меняем ходы и не считаем как неудачу
         return null;
     }
 
@@ -1089,7 +1159,9 @@ function saveSettings() {
         theme: themeSelect.value,
         lang: currentLang,
         inputMode: inputModeSelect.value,
-		showStart: showStartCheck.checked
+		showStart: showStartCheck.checked,
+		maxStep: maxStep,
+		diagonals: diagonalsEnabled
     };
     try { localStorage.setItem('gameSettings', JSON.stringify(s)); } catch (e) {}
 }
@@ -1108,7 +1180,15 @@ function loadSettings() {
         autoDifficultyEnabled = s.autoDifficulty;
         if (autoDifficultyCheck) autoDifficultyCheck.checked = autoDifficultyEnabled;
     }
-	
+
+	if (typeof s.maxStep === 'number' && [1,2,3].includes(s.maxStep)) {
+        maxStep = s.maxStep;
+        if (maxStepSelect) maxStepSelect.value = String(maxStep);
+    }
+	if (typeof s.diagonals === 'boolean') {
+        diagonalsEnabled = s.diagonals;
+        if (diagonalsCheck) diagonalsCheck.checked = diagonalsEnabled;
+    }
 	
 	if (typeof s.voice === 'string') selectedVoiceName = s.voice;
 	if (typeof s.pitch === 'number') speechPitch = s.pitch;
@@ -1208,6 +1288,10 @@ function resetSettings() {
     inputMode = 'sound';
 	showStartCheck.checked = true;
 	showStartCell = true;
+	maxStep = 3;
+	if (maxStepSelect) maxStepSelect.value = '3';
+	diagonalsEnabled = true;
+	if (diagonalsCheck) diagonalsCheck.checked = true;
     clearDirectionArrow();
     resetPreview();
     saveSettings();
@@ -1295,7 +1379,7 @@ function setBounds() {
     maxCol = gridSize - 1 + rings;
 }
 
-function isValidCell(r, c) {
+function isCellActive(r, c) {
     if (r < minRow || r > maxRow || c < minCol || c > maxCol) return false;
     if (r >= 0 && r < gridSize && c >= 0 && c < gridSize) return activeMask[r][c];
     return true;
@@ -1434,7 +1518,6 @@ function createGrid(size, shapeType, keepMask = false, avoid = null) {
     }
     objectPos = pickStartCell(size, activeMask, avoid);
 	startPos = { row: objectPos.row, col: objectPos.col };
-	startPos = { row: objectPos.row, col: objectPos.col };
     updateObjectVisual(true);
 }
 
@@ -1455,7 +1538,7 @@ function updateObjectVisual(forceShow = false, extended = false) {
     if (extended) { renderExtendedGrid(); return; }
     document.querySelectorAll('.cell').forEach(cell => {
         cell.textContent = '';
-        cell.classList.remove('visible', 'correct', 'wrong', 'clickable');
+        cell.classList.remove('visible', 'correct', 'wrong', 'clickable', 'start-cell');
         const marker = cell.querySelector('.marker');
         if (marker) marker.remove();
     });
@@ -1513,22 +1596,57 @@ function renderExtendedGrid(showObject = true) {
     }
 }
 
-function getAvailableDirections() {
-    const avail = [];
-    const tryDir = (dir, dr, dc) => {
-        const nr = objectPos.row + dr, nc = objectPos.col + dc;
-        if (isValidCell(nr, nc)) avail.push(dir);
-    };
-    tryDir('up', -1, 0); tryDir('down', 1, 0);
-    tryDir('left', 0, -1); tryDir('right', 0, 1);
-    return avail;
+function getAvailableMoves() {
+    const moves = [];
+    const cardinals = [
+        { dir: 'up',    dr: -1, dc: 0 },
+        { dir: 'down',  dr: 1,  dc: 0 },
+        { dir: 'left',  dr: 0,  dc: -1 },
+        { dir: 'right', dr: 0,  dc: 1 }
+    ];
+    const diagonals = [
+        { dir: 'up-left',    dr: -1, dc: -1 },
+        { dir: 'up-right',   dr: -1, dc: 1 },
+        { dir: 'down-left',  dr: 1,  dc: -1 },
+        { dir: 'down-right', dr: 1,  dc: 1 }
+    ];
+
+    for (const { dir, dr, dc } of cardinals) {
+        let maxAvail = 0;
+        for (let s = 1; s <= maxStep; s++) {
+            let ok = true;
+            for (let k = 1; k <= s; k++) {
+                const rr = objectPos.row + dr * k;
+                const cc = objectPos.col + dc * k;
+                if (!isCellActive(rr, cc)) { ok = false; break; }
+            }
+            if (ok) maxAvail = s;
+            else break;
+        }
+        if (maxAvail >= 1) {
+            const step = 1 + Math.floor(Math.random() * maxAvail);
+            moves.push({ dir, step });
+        }
+    }
+
+    if (diagonalsEnabled) {
+        for (const { dir, dr, dc } of diagonals) {
+            const nr = objectPos.row + dr;
+            const nc = objectPos.col + dc;
+            if (isCellActive(nr, nc)) moves.push({ dir, step: 1 });
+        }
+    }
+
+    return moves;
 }
 
-function moveObject(dir) {
-    if (dir === 'up') objectPos.row--;
-    else if (dir === 'down') objectPos.row++;
-    else if (dir === 'left') objectPos.col--;
-    else if (dir === 'right') objectPos.col++;
+function moveObject(dir, step = 1) {
+    const dr = (dir === 'up' || dir === 'up-left' || dir === 'up-right') ? -1
+             : (dir === 'down' || dir === 'down-left' || dir === 'down-right') ? 1 : 0;
+    const dc = (dir === 'left' || dir === 'up-left' || dir === 'down-left') ? -1
+             : (dir === 'right' || dir === 'up-right' || dir === 'down-right') ? 1 : 0;
+    objectPos.row += dr * step;
+    objectPos.col += dc * step;
     updateObjectVisual();
 }
 
@@ -1547,6 +1665,8 @@ function startGame() {
     density = parseInt(densityRange.value, 10) || 70;
     inputMode = inputModeSelect.value;
 	showStartCell = showStartCheck.checked;
+    maxStep = parseInt(maxStepSelect.value, 10) || 3;
+    diagonalsEnabled = diagonalsCheck ? diagonalsCheck.checked : true;
     currentGameSettings = { size, shape, moves: totalMoves, speed, orient, object: currentObject, showDuringGame: showObjectDuringGame, rings, density, inputMode };
 
     let avoid = null;
@@ -1586,16 +1706,17 @@ function startGame() {
         statusDiv.textContent = t('status.playing');
         gameInterval = setInterval(() => {
             if (currentMoves >= totalMoves) { stopGame(true); return; }
-            const avail = getAvailableDirections();
+            const avail = getAvailableMoves();
             if (!avail.length) { stopGame(true); return; }
-            const dir = avail[Math.floor(Math.random() * avail.length)];
-            const map = (orient === 'directions') ? dirNamesFor(currentLang) : compassNamesFor(currentLang);
-            const text = map[dir];
+            const move = avail[Math.floor(Math.random() * avail.length)];
+            const dir = move.dir;
+            const step = move.step;
+            const text = getStepText(dir, step, orient);
             const useSound = (inputMode === 'sound' || inputMode === 'both');
             const useArrows = (inputMode === 'arrows' || inputMode === 'both');
             if (useSound) speak(text);
-            if (useArrows) showDirectionArrow(dir, delay);
-            moveObject(dir);
+            if (useArrows) showDirectionArrow(dir, delay, step);
+            moveObject(dir, step);
             currentMoves++;
             if (currentMoves === 1 && !showObjectDuringGame) updateObjectVisual();
             statusDiv.textContent = t('status.moveOf', { n: currentMoves, m: totalMoves });
@@ -1869,6 +1990,8 @@ function openQuickstart() {
     const curCell = cellSizeRange.value;
     if ([...qsCellSize.options].some(o => o.value === curCell)) qsCellSize.value = curCell;
     qsInputMode.value = inputModeSelect.value;
+    qsMaxStep.value = String(maxStep);
+    qsDiagonals.checked = diagonalsEnabled;
 	qsDontShow.checked = (localStorage.getItem('qsAuto') === '0');
 	
     requestAnimationFrame(() => {
@@ -1904,7 +2027,9 @@ function applyQuickstart() {
         if (movesSelect.options[i].value === moves) { movesOk = true; break; }
     }
     if (movesOk) movesSelect.value = moves;
-	
+
+    maxStepSelect.value = qsMaxStep.value;
+    diagonalsCheck.checked = qsDiagonals.checked;
 	
     cellSizeRange.value = cs;
     cellSize = parseInt(cs, 10) || 20;
@@ -1934,8 +2059,9 @@ function applySettingImmediate() {
 	autoShapeEnabled = autoShapeCheck ? autoShapeCheck.checked : false;
 	autoDifficultyEnabled = autoDifficultyCheck ? autoDifficultyCheck.checked : false;
 	
-	
 	showStartCell = showStartCheck.checked;
+    maxStep = parseInt(maxStepSelect.value, 10) || 3;
+    diagonalsEnabled = diagonalsCheck ? diagonalsCheck.checked : true;
     if (!isPlaying && !isGuessing) resetPreview();
 }
 
@@ -2315,6 +2441,8 @@ saveSettingsBtn.addEventListener('click', () => {
     showObjectDuringGame = showObjectCheck.checked;
     density = parseInt(densityRange.value, 10) || 70;
     inputMode = inputModeSelect.value;
+    maxStep = parseInt(maxStepSelect.value, 10) || 3;
+    diagonalsEnabled = diagonalsCheck.checked;
 
     const newLang = langSelect.value;
     if (LANG_OPTIONS.some(o => o.code === newLang)) {
@@ -2400,6 +2528,15 @@ showStartCheck.addEventListener('change', (e) => {
     saveSettings();
 });
 
+maxStepSelect.addEventListener('change', (e) => {
+    maxStep = parseInt(e.target.value, 10) || 3;
+    saveSettings();
+});
+diagonalsCheck.addEventListener('change', (e) => {
+    diagonalsEnabled = e.target.checked;
+    saveSettings();
+});
+
 
 saveNameBtn.addEventListener('click', () => {
     const val = playerNameInput.value.trim();
@@ -2446,10 +2583,15 @@ rateRange.addEventListener('input', (e) => {
 });
 
 previewVoiceBtn.addEventListener('click', () => {
-    const dirMap = orientSelect.value === 'directions'
-        ? dirNamesFor(currentLang)
-        : compassNamesFor(currentLang);
-    const sample = [t('speak.ready'), dirMap.up, dirMap.down, dirMap.left, dirMap.right].join(', ');
+    const orient = orientSelect.value;
+    const sample = [
+        t('speak.ready'),
+        getStepText('up', 1, orient),
+        getStepText('down', 2, orient),
+        getStepText('left', 3, orient),
+        getStepText('right', 1, orient),
+        getStepText('up-left', 1, orient)
+    ].join(', ');
     speak(sample);
 });
 
