@@ -969,13 +969,11 @@ table.stats-table th {
     }
 }
 
-#scoresOverlay .modal,
 #resultsOverlay .modal {
     overflow: hidden;
     display: flex;
     flex-direction: column;
 }
-#scoresOverlay .stats-table-wrap,
 #resultsOverlay .stats-table-wrap {
     flex: 1 1 auto;
     min-height: 0;
