@@ -31,7 +31,7 @@ const I18N = {
         'btn.settings': '⚙ Настройки',
         'btn.help': '? Помощь',
         'btn.results': '📊 Результаты',
-		'btn.scores': '🏆 Баллы',
+		
         'btn.feedback': '✍️ Оставить отзыв',
         'btn.saveSettings': 'Сохранить настройки',
         'btn.fitSize': 'Подогнать размер клеток',
@@ -179,7 +179,7 @@ const I18N = {
         'results.orientCompass': 'Стороны',
         'results.defaultPlayerName': 'Гость',
 		
-		'scores.title': 'Баллы',
+		
         'scores.total': 'Всего баллов',
         'scores.avg': 'Средний',
         'scores.avgWin': 'Средний за победу',
@@ -260,7 +260,7 @@ const I18N = {
         'btn.settings': '⚙ Settings',
         'btn.help': '? Help',
         'btn.results': '📊 Results',
-		'btn.scores': '🏆 Scores',
+		
         'btn.feedback': '✍️ Leave feedback',
         'btn.saveSettings': 'Save settings',
         'btn.fitSize': 'Fit cell size',
@@ -407,7 +407,7 @@ const I18N = {
         'results.orientCompass': 'Card.',
         'results.defaultPlayerName': 'Guest',
 
-		'scores.title': 'Scores',
+		
         'scores.total': 'Total score',
         'scores.avg': 'Average',
         'scores.avgWin': 'Average per win',
@@ -777,11 +777,7 @@ const qsSettingsBtn = document.getElementById('qsSettingsBtn');
 const qsHelpBtn = document.getElementById('qsHelpBtn');
 const qsDontShow = document.getElementById('qsDontShow');
 
-const scoresToggleBtn = document.getElementById('scoresToggleBtn');
-const scoresOverlay = document.getElementById('scoresOverlay');
-const scoresCloseBtn = document.getElementById('scoresCloseBtn');
 const scoresSummary = document.getElementById('scoresSummary');
-const scoresContent = document.getElementById('scoresContent');
 
 const maxStepSelect = document.getElementById('maxStepSelect');
 const diagonalsCheck = document.getElementById('diagonalsCheck');
@@ -1920,9 +1916,11 @@ function renderStats() {
 	
     html += '</tbody></table>';
     statsContent.innerHTML = html;
+    renderScores();
 }
 
 function renderScores() {
+    if (!scoresSummary) return;
     let data = [];
     if (activeTab === 'local') data = localStats;
     else { try { data = JSON.parse(localStorage.getItem('gameGlobalStats') || '[]'); } catch (e) { data = []; } }
@@ -1942,19 +1940,6 @@ function renderScores() {
         `</div>` +
         `<div class="scores-formula">${t('scores.formula')}</div>` +
         `<div class="scores-rules">${t('scores.rule.first')}</div>`;
-
-    if (!data.length) { scoresContent.innerHTML = `<div class="stats-empty">${t('results.empty')}</div>`; return; }
-    let html = '<table class="stats-table"><thead><tr>' +
-        `<th>${t('results.colDate')}</th><th>${t('results.colTime')}</th><th>${t('results.colField')}</th>` +
-        `<th>${t('results.colMoves')}</th><th>${t('results.colSpeed')}</th><th>${t('results.colResult')}</th><th>${t('results.colScore')}</th>` +
-        '</tr></thead><tbody>';
-    for (const e of data) {
-        const res = e.correct ? t('results.correct') : t('results.wrong');
-        const sc = (e.score === undefined || e.score === null) ? '—' : e.score;
-        html += `<tr><td>${e.date}</td><td>${e.time}</td><td>${e.size}x${e.size} ${e.shape}</td><td>${e.moves}</td><td>${e.speed}</td><td>${res}</td><td>${sc}</td></tr>`;
-    }
-    html += '</tbody></table>';
-    scoresContent.innerHTML = html;
 }
 
 
@@ -2068,7 +2053,9 @@ function openSettings() { settingsOverlay.classList.add('open'); }
 function closeSettings() { settingsOverlay.classList.remove('open'); }
 function openHelp() { helpOverlay.classList.add('open'); }
 function closeHelp() { helpOverlay.classList.remove('open'); }
-function openResults() { renderStats(); resultsOverlay.classList.add('open'); }
+
+function openResults() { renderStats(); renderScores(); resultsOverlay.classList.add('open'); }
+
 function closeResults() { resultsOverlay.classList.remove('open'); }
 
 function openQuickstart() {
@@ -2457,11 +2444,7 @@ resultsOverlay.addEventListener('click', (e) => {
     if (e.target === resultsOverlay) closeResults();
 });
 
-scoresToggleBtn.addEventListener('click', () => { renderScores(); scoresOverlay.classList.add('open'); });
-scoresCloseBtn.addEventListener('click', () => { scoresOverlay.classList.remove('open'); });
-scoresOverlay.addEventListener('click', (e) => {
-    if (e.target === scoresOverlay) scoresOverlay.classList.remove('open');
-});
+
 
 document.addEventListener('keydown', (e) => {
     const settingsOpen = settingsOverlay.classList.contains('open');
@@ -2470,8 +2453,8 @@ document.addEventListener('keydown', (e) => {
 
 	const feedbackOpen = feedbackOverlay.classList.contains('open');
     const quickstartOpen = quickstartOverlay.classList.contains('open');
-    const scoresOpen = scoresOverlay.classList.contains('open');
-    const anyModal = settingsOpen || helpOpen || resultsOpen || feedbackOpen || quickstartOpen || scoresOpen;
+	
+    const anyModal = settingsOpen || helpOpen || resultsOpen || feedbackOpen || quickstartOpen;
 
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
     const isField = tag === 'input' || tag === 'select' || tag === 'textarea';
@@ -2480,10 +2463,11 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         if (settingsOpen) closeSettings();
         if (helpOpen) closeHelp();
-        if (resultsOpen) closeResults();
-        if (scoresOpen) scoresOverlay.classList.remove('open');
+        
+		if (resultsOpen) closeResults();
         if (feedbackOpen) closeFeedback();
-        if (quickstartOpen) closeQuickstart();
+        
+		if (quickstartOpen) closeQuickstart();
         return;
     }
 	
@@ -2659,9 +2643,9 @@ document.querySelectorAll('.stats-tab').forEach(tab => {
         document.querySelectorAll(`.stats-tab[data-tab="${tab.dataset.tab}"]`).forEach(t => t.classList.add('active'));
         activeTab = tab.dataset.tab;
         renderStats();
-        renderScores();
     });
 });
+
 
 clearStatsBtn.addEventListener('click', () => {
     if (confirm(t('status.clearConfirm'))) {
