@@ -764,6 +764,7 @@ const rateValue = document.getElementById('rateValue');
 
 const showStartCheck = document.getElementById('showStartCheck');
 const quickstartOpenBtn = document.getElementById('quickstartOpenBtn');
+const helpTopBtn = document.getElementById('helpTopBtn');
 const quickstartOverlay = document.getElementById('quickstartOverlay');
 const qsCloseBtn = document.getElementById('qsCloseBtn');
 const qsMoves = document.getElementById('qsMoves');
@@ -2441,6 +2442,7 @@ settingsOverlay.addEventListener('click', (e) => {
 });
 
 helpToggleBtn.addEventListener('click', openHelp);
+if (helpTopBtn) helpTopBtn.addEventListener('click', openHelp);
 helpCloseBtn.addEventListener('click', closeHelp);
 helpOverlay.addEventListener('click', (e) => {
     if (e.target === helpOverlay) closeHelp();
