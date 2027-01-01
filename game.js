@@ -62,9 +62,9 @@ const I18N = {
         'settings.autoDifficultyHint': '(Шаг ±5 после партии)',
         'status.nextMoves': 'Ходов: {n}',
 
-        'settings.maxStep': 'Макс. шаг',
+        'settings.maxStep': 'Максимально шагов',
         'settings.maxStepHint': '(Для основных направлений)',
-        'settings.diagonals': 'Разрешить диагонали',
+        'settings.diagonals': 'Разрешить диагональ',
         'settings.diagonalsHint': '(Шаг по диагонали всегда 1)',
 		
         'settings.autoShapeHint': '(Следующая форма после каждой партии)',
@@ -285,9 +285,9 @@ const I18N = {
         'settings.autoDifficultyHint': '(±5 after each game)',
         'status.nextMoves': 'Moves: {n}',
 
-        'settings.maxStep': 'Max step',
+        'settings.maxStep': 'Max steps',
         'settings.maxStepHint': '(Cardinal directions)',
-        'settings.diagonals': 'Allow diagonals',
+        'settings.diagonals': 'Allow diagonal',
         'settings.diagonalsHint': '(Diagonal step is always 1)',
 		
         'settings.autoShapeHint': '(Next shape after each game)',
@@ -774,6 +774,7 @@ const qsCellSize = document.getElementById('qsCellSize');
 const qsInputMode = document.getElementById('qsInputMode');
 const qsStartBtn = document.getElementById('qsStartBtn');
 const qsSettingsBtn = document.getElementById('qsSettingsBtn');
+const qsHelpBtn = document.getElementById('qsHelpBtn');
 const qsDontShow = document.getElementById('qsDontShow');
 
 const scoresToggleBtn = document.getElementById('scoresToggleBtn');
@@ -2431,6 +2432,8 @@ quickstartOpenBtn.addEventListener('click', openQuickstart);
 qsCloseBtn.addEventListener('click', closeQuickstart);
 qsStartBtn.addEventListener('click', applyQuickstart);
 qsSettingsBtn.addEventListener('click', openSettingsFromQuickstart);
+if (qsHelpBtn) qsHelpBtn.addEventListener('click', () => { closeQuickstart(); openHelp(); });
+
 quickstartOverlay.addEventListener('click', (e) => {
     if (e.target === quickstartOverlay) closeQuickstart();
 });
