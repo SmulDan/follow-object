@@ -981,13 +981,3 @@ table.stats-table th {
     overflow: auto;
 }
 
-@media (max-width: 768px) {
-    #resultsOverlay .stats-table th:nth-child(3),
-    #resultsOverlay .stats-table td:nth-child(3),
-    #resultsOverlay .stats-table th:nth-child(6),
-    #resultsOverlay .stats-table td:nth-child(6),
-    #resultsOverlay .stats-table th:nth-child(7),
-    #resultsOverlay .stats-table td:nth-child(7) {
-        display: none;
-    }
-}
